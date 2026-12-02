@@ -1,0 +1,992 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Panel Móvil Pro — Gestión de Cursos y Portal</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen antialiased">
+
+  <!-- PANTALLA DE LOGIN -->
+  <section id="loginView" class="min-h-screen flex items-center justify-center p-4">
+    <div class="w-full max-w-sm bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-2xl space-y-5">
+      <div class="text-center space-y-1.5">
+        <span class="inline-block text-[11px] font-semibold uppercase tracking-widest px-3 py-1 rounded-full bg-blue-500/15 text-blue-300">
+          Plan Pro • Acceso Privado
+        </span>
+        <h1 class="text-xl font-bold text-white">Panel de Gestión</h1>
+        <p class="text-xs text-slate-400">Ingresá tu PIN de administrador para editar tu portal, cursos y QRs.</p>
+      </div>
+
+      <form id="loginForm" class="space-y-4">
+        <div>
+          <label for="inputPin" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">
+            PIN de acceso
+          </label>
+          <input id="inputPin" type="password" inputmode="numeric" autocomplete="current-password" required
+            placeholder="••••"
+            class="w-full rounded-xl bg-slate-950 border border-slate-700 px-4 py-3 text-center text-lg tracking-[0.35em] font-mono text-white focus:outline-none focus:border-blue-500" />
+        </div>
+
+        <div id="loginError" class="hidden rounded-xl bg-red-500/15 border border-red-500/35 text-red-300 text-xs px-3.5 py-2.5"></div>
+
+        <button id="btnLogin" type="submit"
+          class="w-full rounded-xl bg-blue-600 hover:bg-blue-500 disabled:opacity-50 transition text-white font-semibold py-3 text-sm cursor-pointer">
+          Ingresar al Panel
+        </button>
+      </form>
+    </div>
+  </section>
+
+  <!-- PANEL PRINCIPAL -->
+  <div id="appView" class="hidden min-h-screen flex flex-col">
+
+    <!-- Header fijo -->
+    <header class="sticky top-0 z-30 bg-slate-900/95 backdrop-blur border-b border-slate-800 px-4 py-3">
+      <div class="max-w-3xl mx-auto flex items-center justify-between gap-2">
+        <div class="min-w-0">
+          <span class="block text-[10px] font-semibold uppercase tracking-widest text-blue-400">Plan Pro</span>
+          <h1 id="headerBrand" class="text-sm sm:text-base font-bold text-white truncate">Mi Academia</h1>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <a href="index.html" target="_blank" rel="noopener noreferrer"
+            class="text-xs font-medium px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 transition">
+            Ver Portal
+          </a>
+          <button id="btnOpenPinModal" type="button"
+            class="text-xs font-medium px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 transition cursor-pointer">
+            PIN
+          </button>
+          <button id="btnLogout" type="button"
+            class="text-xs font-medium px-2.5 py-1.5 rounded-lg bg-red-500/15 hover:bg-red-500/25 text-red-300 transition cursor-pointer">
+            Salir
+          </button>
+        </div>
+      </div>
+
+      <!-- Navegación por pestañas -->
+      <nav class="max-w-3xl mx-auto grid grid-cols-4 gap-1.5 mt-3" role="tablist">
+        <button type="button" data-tab="portal" class="tab-btn rounded-xl py-2 text-xs font-semibold transition cursor-pointer">
+          Mi Portal
+        </button>
+        <button type="button" data-tab="cursos" class="tab-btn rounded-xl py-2 text-xs font-semibold transition cursor-pointer">
+          Cursos
+        </button>
+        <button type="button" data-tab="qrs" class="tab-btn rounded-xl py-2 text-xs font-semibold transition cursor-pointer">
+          Generar QRs
+        </button>
+        <button type="button" data-tab="alumnos" class="tab-btn rounded-xl py-2 text-xs font-semibold transition cursor-pointer">
+          Alumnos
+        </button>
+      </nav>
+    </header>
+
+    <!-- Toast global -->
+    <div id="toastBox" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl text-xs font-semibold shadow-2xl border"></div>
+
+    <main class="flex-1 w-full max-w-3xl mx-auto p-4 pb-16 space-y-5">
+
+      <!-- =====================================================================
+           TAB 1: MI PORTAL
+           ===================================================================== -->
+      <section id="tab-portal" class="tab-panel space-y-5">
+
+        <!-- Selector de tema -->
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-3">
+          <div>
+            <h2 class="text-sm font-bold text-white">1. Diseño visual del portal</h2>
+            <p class="text-xs text-slate-400">Elegí cualquiera de los 8 estilos. El cambio se aplica al instante.</p>
+          </div>
+          <div id="themesGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
+        </div>
+
+        <!-- Fotos (Avatar y Fondo) -->
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-4">
+          <div>
+            <h2 class="text-sm font-bold text-white">2. Foto de perfil y fondo</h2>
+            <p class="text-xs text-slate-400">Subilas directo desde tu galería. Se optimizan y guardan en tu Drive.</p>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <!-- Avatar -->
+            <div class="bg-slate-950 border border-slate-800 rounded-xl p-3.5 space-y-3">
+              <div class="flex items-center gap-3">
+                <img id="previewAvatar" src="" alt="Avatar" class="w-14 h-14 rounded-full object-cover bg-slate-800 border border-slate-700 hidden" />
+                <div id="previewAvatarEmpty" class="w-14 h-14 rounded-full bg-slate-800 border border-slate-700 flex items-center justify-center text-xs text-slate-400">
+                  Sin foto
+                </div>
+                <div class="min-w-0">
+                  <p class="text-xs font-semibold text-white">Foto de perfil</p>
+                  <p class="text-[11px] text-slate-400">Cuadrada recomendada</p>
+                </div>
+              </div>
+              <div class="flex gap-2">
+                <label class="flex-1 text-center text-xs font-semibold py-2 px-3 rounded-lg bg-blue-600 hover:bg-blue-500 text-white cursor-pointer transition">
+                  Subir foto
+                  <input id="fileAvatar" type="file" accept="image/*" class="hidden" />
+                </label>
+                <button id="btnClearAvatar" type="button"
+                  class="text-xs font-medium py-2 px-3 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 cursor-pointer transition">
+                  Quitar
+                </button>
+              </div>
+            </div>
+
+            <!-- Fondo -->
+            <div class="bg-slate-950 border border-slate-800 rounded-xl p-3.5 space-y-3">
+              <div class="flex items-center gap-3">
+                <img id="previewFondo" src="" alt="Fondo" class="w-14 h-14 rounded-lg object-cover bg-slate-800 border border-slate-700 hidden" />
+                <div id="previewFondoEmpty" class="w-14 h-14 rounded-lg bg-slate-800 border border-slate-700 flex items-center justify-center text-xs text-slate-400 text-center leading-tight">
+                  Del tema
+                </div>
+                <div class="min-w-0">
+                  <p class="text-xs font-semibold text-white">Foto de fondo</p>
+                  <p class="text-[11px] text-slate-400">Opcional</p>
+                </div>
+              </div>
+              <div class="flex gap-2">
+                <label class="flex-1 text-center text-xs font-semibold py-2 px-3 rounded-lg bg-blue-600 hover:bg-blue-500 text-white cursor-pointer transition">
+                  Subir fondo
+                  <input id="fileFondo" type="file" accept="image/*" class="hidden" />
+                </label>
+                <button id="btnClearFondo" type="button"
+                  class="text-xs font-medium py-2 px-3 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 cursor-pointer transition">
+                  Quitar
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Identidad y textos -->
+        <form id="portalForm" class="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-4">
+          <h2 class="text-sm font-bold text-white">3. Textos y redes del portal</h2>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <div>
+              <label class="block text-xs text-slate-400 mb-1">Etiqueta superior (Badge)</label>
+              <input id="p_badge" type="text" class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-blue-500" />
+            </div>
+            <div>
+              <label class="block text-xs text-slate-400 mb-1">Nombre de marca / profesional</label>
+              <input id="p_nombre" type="text" required class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-blue-500" />
+            </div>
+            <div>
+              <label class="block text-xs text-slate-400 mb-1">Subtítulo</label>
+              <input id="p_subtitulo" type="text" class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-blue-500" />
+            </div>
+            <div>
+              <label class="block text-xs text-slate-400 mb-1">Slogan</label>
+              <input id="p_slogan" type="text" class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-blue-500" />
+            </div>
+            <div>
+              <label class="block text-xs text-slate-400 mb-1">Instagram (URL completa)</label>
+              <input id="p_instagram" type="url" placeholder="https://instagram.com/tuusuario" class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-blue-500" />
+            </div>
+            <div>
+              <label class="block text-xs text-slate-400 mb-1">WhatsApp (número con código o link)</label>
+              <input id="p_whatsapp" type="text" placeholder="Ej: 5491122334455" class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-blue-500" />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">Texto al pie del portal</label>
+            <input id="p_textoPie" type="text" class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-blue-500" />
+          </div>
+
+          <details class="bg-slate-950/70 border border-slate-800 rounded-xl p-3.5">
+            <summary class="text-xs font-semibold text-slate-300 cursor-pointer select-none">
+              Textos del formulario y pantalla de éxito (opcional)
+            </summary>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-3.5">
+              <div>
+                <label class="block text-[11px] text-slate-400 mb-1">Placeholder Nombre</label>
+                <input id="p_placeholderNombre" type="text" class="w-full rounded-lg bg-slate-900 border border-slate-700 px-3 py-2 text-xs text-white" />
+              </div>
+              <div>
+                <label class="block text-[11px] text-slate-400 mb-1">Placeholder Email</label>
+                <input id="p_placeholderEmail" type="text" class="w-full rounded-lg bg-slate-900 border border-slate-700 px-3 py-2 text-xs text-white" />
+              </div>
+              <div class="sm:col-span-2">
+                <label class="block text-[11px] text-slate-400 mb-1">Ayuda debajo del email</label>
+                <input id="p_ayudaEmail" type="text" class="w-full rounded-lg bg-slate-900 border border-slate-700 px-3 py-2 text-xs text-white" />
+              </div>
+              <div>
+                <label class="block text-[11px] text-slate-400 mb-1">Texto botón principal</label>
+                <input id="p_botonCanjear" type="text" class="w-full rounded-lg bg-slate-900 border border-slate-700 px-3 py-2 text-xs text-white" />
+              </div>
+              <div>
+                <label class="block text-[11px] text-slate-400 mb-1">Título de éxito</label>
+                <input id="p_tituloExito" type="text" class="w-full rounded-lg bg-slate-900 border border-slate-700 px-3 py-2 text-xs text-white" />
+              </div>
+              <div class="sm:col-span-2">
+                <label class="block text-[11px] text-slate-400 mb-1">Descripción de éxito</label>
+                <input id="p_descripcionExito" type="text" class="w-full rounded-lg bg-slate-900 border border-slate-700 px-3 py-2 text-xs text-white" />
+              </div>
+              <div class="sm:col-span-2">
+                <label class="block text-[11px] text-slate-400 mb-1">Botón abrir Drive</label>
+                <input id="p_botonDrive" type="text" class="w-full rounded-lg bg-slate-900 border border-slate-700 px-3 py-2 text-xs text-white" />
+              </div>
+            </div>
+          </details>
+
+          <button id="btnSavePortal" type="submit"
+            class="w-full rounded-xl bg-blue-600 hover:bg-blue-500 disabled:opacity-50 transition text-white font-semibold py-3 text-sm cursor-pointer">
+            Guardar cambios del portal
+          </button>
+        </form>
+      </section>
+
+      <!-- =====================================================================
+           TAB 2: CURSOS
+           ===================================================================== -->
+      <section id="tab-cursos" class="tab-panel hidden space-y-4">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base font-bold text-white">Tus Cursos</h2>
+            <p class="text-xs text-slate-400">Cada curso apunta a su propia carpeta de Google Drive.</p>
+          </div>
+          <button id="btnNewCourse" type="button"
+            class="rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold px-4 py-2.5 cursor-pointer transition shrink-0">
+            + Nuevo curso
+          </button>
+        </div>
+
+        <!-- Formulario Crear / Editar curso -->
+        <form id="courseForm" class="hidden bg-slate-900 border border-blue-500/40 rounded-2xl p-4 space-y-3.5">
+          <div class="flex items-center justify-between">
+            <h3 id="courseFormTitle" class="text-sm font-bold text-white">Nuevo curso</h3>
+            <button id="btnCancelCourse" type="button" class="text-xs text-slate-400 hover:text-white cursor-pointer">Cancelar</button>
+          </div>
+          <input id="c_id" type="hidden" />
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">Nombre del curso</label>
+            <input id="c_nombre" type="text" required placeholder="Ej: Curso de Barbería Inicial"
+              class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-blue-500" />
+          </div>
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">Link completo de la carpeta de Google Drive</label>
+            <input id="c_link" type="text" required placeholder="https://drive.google.com/drive/folders/..."
+              class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-blue-500" />
+          </div>
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">Estado</label>
+            <select id="c_activo" class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3.5 py-2.5 text-sm text-white">
+              <option value="SI">Activo (habilitado para canjes)</option>
+              <option value="NO">Pausado</option>
+            </select>
+          </div>
+          <button id="btnSaveCourse" type="submit"
+            class="w-full rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-semibold py-2.5 text-sm cursor-pointer transition">
+            Guardar curso
+          </button>
+        </form>
+
+        <div id="coursesList" class="space-y-3"></div>
+      </section>
+
+      <!-- =====================================================================
+           TAB 3: GENERAR QRS
+           ===================================================================== -->
+      <section id="tab-qrs" class="tab-panel hidden space-y-4">
+        <form id="qrForm" class="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-4">
+          <div>
+            <h2 class="text-base font-bold text-white">Generar lote de tarjetas QR</h2>
+            <p class="text-xs text-slate-400">Se guardan automáticamente en tu planilla y se descargan en PDF A4.</p>
+          </div>
+
+          <div>
+            <label for="q_curso" class="block text-xs text-slate-400 mb-1">Curso destino</label>
+            <select id="q_curso" required class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3.5 py-2.5 text-sm text-white"></select>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+            <div class="sm:col-span-2">
+              <label for="q_titulo" class="block text-xs text-slate-400 mb-1">Título arriba de cada tarjeta</label>
+              <input id="q_titulo" type="text" required placeholder="Ej: Curso Barbería"
+                class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3.5 py-2.5 text-sm text-white" />
+            </div>
+            <div>
+              <label for="q_cantidad" class="block text-xs text-slate-400 mb-1">Cantidad (1–60)</label>
+              <input id="q_cantidad" type="number" min="1" max="60" value="30" required
+                class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3.5 py-2.5 text-sm text-white" />
+            </div>
+          </div>
+
+          <div>
+            <label for="q_prefijo" class="block text-xs text-slate-400 mb-1">Prefijo corto del código (máx. 8 letras)</label>
+            <input id="q_prefijo" type="text" maxlength="8" value="CURSO" required
+              class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3.5 py-2.5 text-sm font-mono uppercase text-white" />
+          </div>
+
+          <details class="text-xs text-slate-400">
+            <summary class="cursor-pointer select-none">Opción avanzada: URL del portal de canje</summary>
+            <input id="q_baseUrl" type="url" class="mt-2 w-full rounded-xl bg-slate-950 border border-slate-700 px-3.5 py-2 text-xs text-white" />
+          </details>
+
+          <button id="btnGenQr" type="submit"
+            class="w-full rounded-xl bg-blue-600 hover:bg-blue-500 disabled:opacity-50 text-white font-semibold py-3.5 text-sm cursor-pointer transition">
+            Generar lote y descargar PDF (A4)
+          </button>
+        </form>
+
+        <div id="qrResultBox" class="hidden bg-slate-900 border border-emerald-500/40 rounded-2xl p-4 text-center space-y-3">
+          <p id="qrResultMsg" class="text-sm font-semibold text-emerald-400"></p>
+          <button id="btnRedownloadPdf" type="button"
+            class="w-full rounded-xl bg-white hover:bg-slate-200 text-slate-950 font-semibold py-2.5 text-sm cursor-pointer transition">
+            Volver a descargar PDF
+          </button>
+        </div>
+      </section>
+
+      <!-- =====================================================================
+           TAB 4: ALUMNOS Y MÉTRICAS
+           ===================================================================== -->
+      <section id="tab-alumnos" class="tab-panel hidden space-y-4">
+        <div class="grid grid-cols-3 gap-2.5">
+          <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3.5 text-center">
+            <span class="block text-[11px] text-slate-400">Disponibles</span>
+            <strong id="kpiDisponibles" class="text-xl font-bold text-emerald-400">0</strong>
+          </div>
+          <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3.5 text-center">
+            <span class="block text-[11px] text-slate-400">Canjeados</span>
+            <strong id="kpiUsados" class="text-xl font-bold text-blue-400">0</strong>
+          </div>
+          <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3.5 text-center">
+            <span class="block text-[11px] text-slate-400">Total QRs</span>
+            <strong id="kpiTotal" class="text-xl font-bold text-white">0</strong>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <select id="filterCurso" class="rounded-xl bg-slate-900 border border-slate-800 px-3.5 py-2.5 text-xs text-white">
+            <option value="">Todos los cursos</option>
+          </select>
+          <input id="searchAlumno" type="search" placeholder="Buscar por nombre, email o código..."
+            class="rounded-xl bg-slate-900 border border-slate-800 px-3.5 py-2.5 text-xs text-white" />
+        </div>
+
+        <div id="alumnosList" class="space-y-2.5"></div>
+      </section>
+    </main>
+  </div>
+
+  <!-- MODAL CAMBIAR PIN -->
+  <div id="pinModal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <form id="pinForm" class="w-full max-w-xs bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
+      <h3 class="text-sm font-bold text-white">Cambiar PIN de acceso</h3>
+      <input id="nuevoPinInput" type="password" inputmode="numeric" minlength="4" required placeholder="Nuevo PIN (mín. 4 caracteres)"
+        class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3.5 py-2.5 text-sm text-white text-center font-mono tracking-widest" />
+      <div class="flex gap-2">
+        <button id="btnCancelPin" type="button" class="flex-1 rounded-xl bg-slate-800 py-2.5 text-xs font-semibold text-slate-300 cursor-pointer">
+          Cancelar
+        </button>
+        <button type="submit" class="flex-1 rounded-xl bg-blue-600 py-2.5 text-xs font-semibold text-white cursor-pointer">
+          Guardar PIN
+        </button>
+      </div>
+    </form>
+  </div>
+
+  <script src="config.js"></script>
+  <script>
+    (function () {
+      const cfg = window.APP_CONFIG || {};
+      const TEMAS = [
+        { id: "dark-pro", nombre: "Dark Pro", desc: "Tech · Barbería" },
+        { id: "clean-clinic", nombre: "Clean Clinic", desc: "Salud · Estética" },
+        { id: "luxury-gold", nombre: "Luxury Gold", desc: "Belleza · Moda" },
+        { id: "warm-craft", nombre: "Warm Craft", desc: "Cocina · Arte" },
+        { id: "neo-pop", nombre: "Neo Pop", desc: "Fitness · Redes" },
+        { id: "glass-aurora", nombre: "Glass Aurora", desc: "IA · Finanzas" },
+        { id: "zen-nature", nombre: "Zen Nature", desc: "Yoga · Terapias" },
+        { id: "vip-ticket", nombre: "VIP Ticket", desc: "Música · Eventos" }
+      ];
+
+      const SESSION_PIN_KEY = "qr_pro_admin_pin_" + (cfg.apiUrl || "default");
+      let currentPin = sessionStorage.getItem(SESSION_PIN_KEY) || "";
+      let state = { portal: {}, cursos: [], resumen: {}, alumnos: [] };
+      let selectedTheme = "dark-pro";
+      let ultimoLotePdf = null;
+
+      const loginView = document.getElementById("loginView");
+      const appView = document.getElementById("appView");
+      const loginError = document.getElementById("loginError");
+      const toastBox = document.getElementById("toastBox");
+
+      function showToast(msg, isError) {
+        toastBox.textContent = msg;
+        toastBox.className = "fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl text-xs font-semibold shadow-2xl border " +
+          (isError
+            ? "bg-red-950/95 border-red-500/50 text-red-200"
+            : "bg-emerald-950/95 border-emerald-500/50 text-emerald-200");
+        toastBox.classList.remove("hidden");
+        clearTimeout(showToast._t);
+        showToast._t = setTimeout(() => toastBox.classList.add("hidden"), 3200);
+      }
+
+      async function callApi(payload) {
+        if (!cfg.apiUrl || cfg.apiUrl.includes("PEGA_AQUI")) {
+          throw new Error("Falta configurar apiUrl en config.js.");
+        }
+        const res = await fetch(cfg.apiUrl, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          redirect: "follow",
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        if (!data.ok) {
+          throw new Error(data.message || "Error en la operación.");
+        }
+        return data;
+      }
+
+      function renderThemesGrid() {
+        const grid = document.getElementById("themesGrid");
+        grid.innerHTML = "";
+        TEMAS.forEach((t) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          const active = t.id === selectedTheme;
+          btn.className = "rounded-xl p-2.5 text-left border transition cursor-pointer " +
+            (active
+              ? "bg-blue-600/20 border-blue-400 text-white"
+              : "bg-slate-950 border-slate-800 text-slate-300 hover:border-slate-700");
+
+          const title = document.createElement("div");
+          title.className = "text-xs font-bold";
+          title.textContent = t.nombre;
+          const desc = document.createElement("div");
+          desc.className = "text-[10px] text-slate-400";
+          desc.textContent = t.desc;
+
+          btn.appendChild(title);
+          btn.appendChild(desc);
+          btn.addEventListener("click", () => {
+            selectedTheme = t.id;
+            renderThemesGrid();
+          });
+          grid.appendChild(btn);
+        });
+      }
+
+      function setImagePreview(imgId, emptyId, url) {
+        const img = document.getElementById(imgId);
+        const empty = document.getElementById(emptyId);
+        if (url && !url.startsWith("assets/")) {
+          img.src = url;
+          img.classList.remove("hidden");
+          empty.classList.add("hidden");
+        } else {
+          img.src = "";
+          img.classList.add("hidden");
+          empty.classList.remove("hidden");
+        }
+      }
+
+      const PORTAL_FIELDS = [
+        "badge", "nombre", "subtitulo", "slogan", "instagram", "whatsapp", "textoPie",
+        "placeholderNombre", "placeholderEmail", "ayudaEmail", "botonCanjear",
+        "tituloExito", "descripcionExito", "botonDrive"
+      ];
+
+      function renderPortalForm() {
+        const p = state.portal || {};
+        selectedTheme = p.tema || "dark-pro";
+        document.getElementById("headerBrand").textContent = p.nombre || "Mi Academia";
+        renderThemesGrid();
+        setImagePreview("previewAvatar", "previewAvatarEmpty", p.avatarUrl || "");
+        setImagePreview("previewFondo", "previewFondoEmpty", p.fondoImagenUrl || "");
+        PORTAL_FIELDS.forEach((f) => {
+          const el = document.getElementById("p_" + f);
+          if (el) el.value = p[f] || "";
+        });
+      }
+
+      function renderCursos() {
+        const list = document.getElementById("coursesList");
+        const selQr = document.getElementById("q_curso");
+        const selFilter = document.getElementById("filterCurso");
+
+        list.innerHTML = "";
+        selQr.innerHTML = "";
+        selFilter.innerHTML = '<option value="">Todos los cursos</option>';
+
+        if (!state.cursos.length) {
+          list.innerHTML = '<div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 text-center text-xs text-slate-400">Todavía no creaste ningún curso. Tocá "+ Nuevo curso" para empezar.</div>';
+          return;
+        }
+
+        state.cursos.forEach((c) => {
+          // Card en pestaña Cursos
+          const card = document.createElement("div");
+          card.className = "bg-slate-900 border border-slate-800 rounded-2xl p-4 flex items-center justify-between gap-3";
+
+          const left = document.createElement("div");
+          left.className = "min-w-0 space-y-1";
+
+          const top = document.createElement("div");
+          top.className = "flex items-center gap-2";
+          const title = document.createElement("h3");
+          title.className = "text-sm font-bold text-white truncate";
+          title.textContent = c.nombreCurso;
+
+          const badge = document.createElement("span");
+          badge.className = "text-[10px] font-semibold px-2 py-0.5 rounded-full " +
+            (c.activo === "SI" ? "bg-emerald-500/15 text-emerald-300" : "bg-slate-800 text-slate-400");
+          badge.textContent = c.activo === "SI" ? "ACTIVO" : "PAUSADO";
+
+          top.appendChild(title);
+          top.appendChild(badge);
+
+          const stats = document.createElement("p");
+          stats.className = "text-xs text-slate-400";
+          stats.textContent = `Disponibles: ${c.disponibles} · Canjeados: ${c.usados} · ID: ${c.cursoId}`;
+
+          left.appendChild(top);
+          left.appendChild(stats);
+
+          const btnEdit = document.createElement("button");
+          btnEdit.type = "button";
+          btnEdit.className = "text-xs font-semibold px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 cursor-pointer shrink-0";
+          btnEdit.textContent = "Editar";
+          btnEdit.addEventListener("click", () => abrirFormCurso(c));
+
+          card.appendChild(left);
+          card.appendChild(btnEdit);
+          list.appendChild(card);
+
+          // Selectores
+          if (c.activo === "SI") {
+            const optQr = document.createElement("option");
+            optQr.value = c.cursoId;
+            optQr.textContent = c.nombreCurso;
+            selQr.appendChild(optQr);
+          }
+
+          const optF = document.createElement("option");
+          optF.value = c.cursoId;
+          optF.textContent = c.nombreCurso;
+          selFilter.appendChild(optF);
+        });
+
+        if (selQr.options.length && !document.getElementById("q_titulo").value) {
+          document.getElementById("q_titulo").value = selQr.options[0].textContent;
+        }
+      }
+
+      function renderAlumnos() {
+        const res = state.resumen || {};
+        document.getElementById("kpiDisponibles").textContent = res.disponibles || 0;
+        document.getElementById("kpiUsados").textContent = res.usados || 0;
+        document.getElementById("kpiTotal").textContent = res.total || 0;
+
+        const cursoFiltro = document.getElementById("filterCurso").value;
+        const q = document.getElementById("searchAlumno").value.trim().toLowerCase();
+        const list = document.getElementById("alumnosList");
+        list.innerHTML = "";
+
+        const filtrados = (state.alumnos || []).filter((a) => {
+          if (cursoFiltro && a.cursoId !== cursoFiltro) return false;
+          if (!q) return true;
+          return (
+            a.nombre.toLowerCase().includes(q) ||
+            a.email.toLowerCase().includes(q) ||
+            a.codigo.toLowerCase().includes(q)
+          );
+        });
+
+        if (!filtrados.length) {
+          list.innerHTML = '<div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 text-center text-xs text-slate-400">No hay alumnos canjeados para mostrar.</div>';
+          return;
+        }
+
+        filtrados.forEach((a) => {
+          const item = document.createElement("div");
+          item.className = "bg-slate-900 border border-slate-800 rounded-xl p-3.5 space-y-1";
+          item.innerHTML = `
+            <div class="flex items-center justify-between gap-2">
+              <strong class="text-sm text-white truncate"></strong>
+              <span class="text-[11px] font-mono text-blue-300 shrink-0"></span>
+            </div>
+            <p class="text-xs text-slate-300 truncate"></p>
+            <div class="flex items-center justify-between text-[11px] text-slate-500 pt-1">
+              <span></span>
+              <span></span>
+            </div>
+          `;
+          item.querySelector("strong").textContent = a.nombre;
+          item.querySelector("span").textContent = a.codigo;
+          item.querySelector("p").textContent = a.email;
+          const meta = item.querySelectorAll("div.flex.items-center.justify-between.text-\\[11px\\] span");
+          meta[0].textContent = a.cursoNombre;
+          meta[1].textContent = a.fecha;
+          list.appendChild(item);
+        });
+      }
+
+      function renderAll() {
+        renderPortalForm();
+        renderCursos();
+        renderAlumnos();
+      }
+
+      function switchTab(tabName) {
+        document.querySelectorAll(".tab-btn").forEach((b) => {
+          const active = b.getAttribute("data-tab") === tabName;
+          b.className = "tab-btn rounded-xl py-2 text-xs font-semibold transition cursor-pointer " +
+            (active ? "bg-blue-600 text-white" : "bg-slate-800/70 text-slate-400 hover:text-white");
+        });
+        document.querySelectorAll(".tab-panel").forEach((p) => {
+          p.classList.toggle("hidden", p.id !== "tab-" + tabName);
+        });
+      }
+
+      document.querySelectorAll(".tab-btn").forEach((b) => {
+        b.addEventListener("click", () => switchTab(b.getAttribute("data-tab")));
+      });
+      switchTab("portal");
+
+      // Autocompletar URL del portal para los QRs
+      const defaultPortalUrl = window.location.href.split("?")[0].replace(/\/admin\.html$/i, "");
+      document.getElementById("q_baseUrl").value = defaultPortalUrl;
+
+      // Login
+      async function iniciarSesion(pin) {
+        const data = await callApi({ action: "adminLogin", pin });
+        currentPin = pin;
+        sessionStorage.setItem(SESSION_PIN_KEY, pin);
+        state = data;
+        loginView.classList.add("hidden");
+        appView.classList.remove("hidden");
+        renderAll();
+      }
+
+      document.getElementById("loginForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        loginError.classList.add("hidden");
+        const pin = document.getElementById("inputPin").value.trim();
+        const btn = document.getElementById("btnLogin");
+        btn.disabled = true;
+        btn.textContent = "Verificando...";
+        try {
+          await iniciarSesion(pin);
+        } catch (err) {
+          loginError.textContent = err.message;
+          loginError.classList.remove("hidden");
+        } finally {
+          btn.disabled = false;
+          btn.textContent = "Ingresar al Panel";
+        }
+      });
+
+      if (currentPin) {
+        iniciarSesion(currentPin).catch(() => {
+          sessionStorage.removeItem(SESSION_PIN_KEY);
+          currentPin = "";
+        });
+      }
+
+      document.getElementById("btnLogout").addEventListener("click", () => {
+        sessionStorage.removeItem(SESSION_PIN_KEY);
+        currentPin = "";
+        appView.classList.add("hidden");
+        loginView.classList.remove("hidden");
+        document.getElementById("inputPin").value = "";
+      });
+
+      // Compresión y subida de imágenes (Avatar / Fondo)
+      function comprimirImagen(file, maxSize, quality) {
+        return new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onerror = () => reject(new Error("No se pudo leer la imagen."));
+          reader.onload = () => {
+            const img = new Image();
+            img.onerror = () => reject(new Error("Formato de imagen no válido."));
+            img.onload = () => {
+              let w = img.width;
+              let h = img.height;
+              if (w > maxSize || h > maxSize) {
+                if (w >= h) {
+                  h = Math.round((h * maxSize) / w);
+                  w = maxSize;
+                } else {
+                  w = Math.round((w * maxSize) / h);
+                  h = maxSize;
+                }
+              }
+              const canvas = document.createElement("canvas");
+              canvas.width = w;
+              canvas.height = h;
+              const ctx = canvas.getContext("2d");
+              ctx.drawImage(img, 0, 0, w, h);
+              const dataUrl = canvas.toDataURL("image/jpeg", quality);
+              resolve(dataUrl.split(",")[1]);
+            };
+            img.src = reader.result;
+          };
+          reader.readAsDataURL(file);
+        });
+      }
+
+      async function manejarSubidaImagen(file, tipo) {
+        if (!file) return;
+        showToast("Subiendo imagen...", false);
+        try {
+          const maxSize = tipo === "fondo" ? 1280 : 512;
+          const quality = tipo === "fondo" ? 0.78 : 0.82;
+          const base64 = await comprimirImagen(file, maxSize, quality);
+          const res = await callApi({
+            action: "uploadPortalImage",
+            pin: currentPin,
+            tipo,
+            mimeType: "image/jpeg",
+            base64
+          });
+          if (tipo === "fondo") {
+            state.portal.fondoImagenUrl = res.url;
+          } else {
+            state.portal.avatarUrl = res.url;
+          }
+          renderPortalForm();
+          showToast("Imagen actualizada en tu portal.", false);
+        } catch (err) {
+          showToast(err.message, true);
+        }
+      }
+
+      document.getElementById("fileAvatar").addEventListener("change", (e) => {
+        manejarSubidaImagen(e.target.files[0], "avatar");
+        e.target.value = "";
+      });
+      document.getElementById("fileFondo").addEventListener("change", (e) => {
+        manejarSubidaImagen(e.target.files[0], "fondo");
+        e.target.value = "";
+      });
+
+      document.getElementById("btnClearAvatar").addEventListener("click", async () => {
+        try {
+          const res = await callApi({ action: "savePortalConfig", pin: currentPin, portal: { avatarUrl: "" } });
+          state.portal = res.portal;
+          renderPortalForm();
+          showToast("Foto de perfil quitada.", false);
+        } catch (err) {
+          showToast(err.message, true);
+        }
+      });
+
+      document.getElementById("btnClearFondo").addEventListener("click", async () => {
+        try {
+          const res = await callApi({ action: "savePortalConfig", pin: currentPin, portal: { fondoImagenUrl: "" } });
+          state.portal = res.portal;
+          renderPortalForm();
+          showToast("Fondo personalizado quitado.", false);
+        } catch (err) {
+          showToast(err.message, true);
+        }
+      });
+
+      // Guardar textos y tema del portal
+      document.getElementById("portalForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const btn = document.getElementById("btnSavePortal");
+        btn.disabled = true;
+        btn.textContent = "Guardando...";
+        try {
+          const portal = { tema: selectedTheme };
+          PORTAL_FIELDS.forEach((f) => {
+            const el = document.getElementById("p_" + f);
+            if (el) portal[f] = el.value.trim();
+          });
+          const res = await callApi({ action: "savePortalConfig", pin: currentPin, portal });
+          state.portal = res.portal;
+          renderPortalForm();
+          showToast("Cambios del portal guardados.", false);
+        } catch (err) {
+          showToast(err.message, true);
+        } finally {
+          btn.disabled = false;
+          btn.textContent = "Guardar cambios del portal";
+        }
+      });
+
+      // Cursos: abrir / guardar
+      const courseForm = document.getElementById("courseForm");
+      function abrirFormCurso(curso) {
+        courseForm.classList.remove("hidden");
+        document.getElementById("courseFormTitle").textContent = curso ? "Editar curso" : "Nuevo curso";
+        document.getElementById("c_id").value = curso ? curso.cursoId : "";
+        document.getElementById("c_nombre").value = curso ? curso.nombreCurso : "";
+        document.getElementById("c_link").value = curso ? curso.linkDrive : "";
+        document.getElementById("c_activo").value = curso ? curso.activo : "SI";
+      }
+
+      document.getElementById("btnNewCourse").addEventListener("click", () => abrirFormCurso(null));
+      document.getElementById("btnCancelCourse").addEventListener("click", () => courseForm.classList.add("hidden"));
+
+      courseForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const btn = document.getElementById("btnSaveCourse");
+        btn.disabled = true;
+        try {
+          const res = await callApi({
+            action: "saveCourse",
+            pin: currentPin,
+            cursoId: document.getElementById("c_id").value,
+            nombreCurso: document.getElementById("c_nombre").value.trim(),
+            linkDrive: document.getElementById("c_link").value.trim(),
+            activo: document.getElementById("c_activo").value
+          });
+          state.cursos = res.cursos;
+          courseForm.classList.add("hidden");
+          renderCursos();
+          showToast("Curso guardado correctamente.", false);
+        } catch (err) {
+          showToast(err.message, true);
+        } finally {
+          btn.disabled = false;
+        }
+      });
+
+      // Generador de QRs + PDF A4
+      document.getElementById("q_curso").addEventListener("change", (e) => {
+        const opt = e.target.options[e.target.selectedIndex];
+        if (opt) document.getElementById("q_titulo").value = opt.textContent;
+      });
+
+      function crearQrDataUrl(url) {
+        const qr = qrcode(0, "M");
+        qr.addData(url, "Byte");
+        qr.make();
+        const count = qr.getModuleCount();
+        const scale = 8;
+        const margin = 2 * scale;
+        const size = count * scale + margin * 2;
+        const canvas = document.createElement("canvas");
+        canvas.width = size;
+        canvas.height = size;
+        const ctx = canvas.getContext("2d");
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(0, 0, size, size);
+        ctx.fillStyle = "#000000";
+        for (let r = 0; r < count; r++) {
+          for (let c = 0; c < count; c++) {
+            if (qr.isDark(r, c)) ctx.fillRect(margin + c * scale, margin + r * scale, scale, scale);
+          }
+        }
+        return canvas.toDataURL("image/png");
+      }
+
+      function descargarPdf(data, tituloTarjeta) {
+        const { jsPDF } = window.jspdf;
+        const doc = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
+        const pageW = 210, pageH = 297, cols = 3, rows = 5;
+        const marginX = 12, marginY = 12, gapX = 4, gapY = 4;
+        const cardW = (pageW - 2 * marginX - (cols - 1) * gapX) / cols;
+        const cardH = (pageH - 2 * marginY - (rows - 1) * gapY) / rows;
+        const porPagina = cols * rows;
+
+        data.tarjetas.forEach((item, idx) => {
+          const pos = idx % porPagina;
+          if (idx > 0 && pos === 0) doc.addPage();
+          const col = pos % cols;
+          const row = Math.floor(pos / cols);
+          const x = marginX + col * (cardW + gapX);
+          const y = marginY + row * (cardH + gapY);
+
+          doc.setDrawColor(203, 213, 225);
+          doc.setLineWidth(0.3);
+          doc.setLineDashPattern([2, 2], 0);
+          doc.roundedRect(x, y, cardW, cardH, 3, 3, "S");
+          doc.setLineDashPattern([], 0);
+
+          doc.setFont("helvetica", "bold");
+          doc.setFontSize(8.5);
+          doc.setTextColor(15, 23, 42);
+          doc.text(String(tituloTarjeta || data.cursoNombre || "Curso").slice(0, 26), x + cardW / 2, y + 6.5, { align: "center" });
+
+          const qrSize = Math.min(cardW - 14, cardH - 19);
+          doc.addImage(crearQrDataUrl(item.url), "PNG", x + (cardW - qrSize) / 2, y + 9.5, qrSize, qrSize);
+
+          doc.setFont("courier", "bold");
+          doc.setFontSize(8);
+          doc.setTextColor(30, 41, 59);
+          doc.text(item.codigo, x + cardW / 2, y + cardH - 5.5, { align: "center" });
+
+          doc.setFont("helvetica", "normal");
+          doc.setFontSize(6.2);
+          doc.setTextColor(100, 116, 139);
+          doc.text("Escanea para acceder al curso", x + cardW / 2, y + cardH - 2.5, { align: "center" });
+        });
+
+        doc.save(`TARJETAS_QR_${data.prefijo}_${data.cantidad}.pdf`);
+      }
+
+      document.getElementById("qrForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const cursoId = document.getElementById("q_curso").value;
+        if (!cursoId) return showToast("Creá un curso activo primero.", true);
+
+        const btn = document.getElementById("btnGenQr");
+        btn.disabled = true;
+        btn.textContent = "Generando QRs...";
+        try {
+          const titulo = document.getElementById("q_titulo").value.trim();
+          const res = await callApi({
+            action: "generateQrBatch",
+            pin: currentPin,
+            cursoId,
+            cantidad: document.getElementById("q_cantidad").value,
+            prefijo: document.getElementById("q_prefijo").value.trim(),
+            baseUrl: document.getElementById("q_baseUrl").value.trim()
+          });
+          ultimoLotePdf = { data: res, titulo };
+          descargarPdf(res, titulo);
+          document.getElementById("qrResultMsg").textContent = `✓ Se generaron ${res.cantidad} QRs para "${res.cursoNombre}".`;
+          document.getElementById("qrResultBox").classList.remove("hidden");
+          // Refrescar métricas
+          state = await callApi({ action: "adminLogin", pin: currentPin });
+          renderCursos();
+          renderAlumnos();
+        } catch (err) {
+          showToast(err.message, true);
+        } finally {
+          btn.disabled = false;
+          btn.textContent = "Generar lote y descargar PDF (A4)";
+        }
+      });
+
+      document.getElementById("btnRedownloadPdf").addEventListener("click", () => {
+        if (ultimoLotePdf) descargarPdf(ultimoLotePdf.data, ultimoLotePdf.titulo);
+      });
+
+      // Filtros de alumnos
+      document.getElementById("filterCurso").addEventListener("change", renderAlumnos);
+      document.getElementById("searchAlumno").addEventListener("input", renderAlumnos);
+
+      // Modal Cambiar PIN
+      const pinModal = document.getElementById("pinModal");
+      document.getElementById("btnOpenPinModal").addEventListener("click", () => pinModal.classList.remove("hidden"));
+      document.getElementById("btnCancelPin").addEventListener("click", () => pinModal.classList.add("hidden"));
+      document.getElementById("pinForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const nuevoPin = document.getElementById("nuevoPinInput").value.trim();
+        try {
+          await callApi({ action: "changePin", pin: currentPin, nuevoPin });
+          currentPin = nuevoPin;
+          sessionStorage.setItem(SESSION_PIN_KEY, nuevoPin);
+          document.getElementById("nuevoPinInput").value = "";
+          pinModal.classList.add("hidden");
+          showToast("PIN actualizado correctamente.", false);
+        } catch (err) {
+          showToast(err.message, true);
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
