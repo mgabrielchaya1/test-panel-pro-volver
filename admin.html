@@ -2,39 +2,447 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Panel Móvil Pro — Gestión de Cursos y Portal</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,700;1,9..144,400&family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,500&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-page: #09090b;
+      --bg-gradient: none;
+      --card-bg: rgba(24, 24, 27, 0.92);
+      --card-border: rgba(255, 255, 255, 0.12);
+      --text-primary: #fafafa;
+      --text-secondary: #a1a1aa;
+      --badge-bg: rgba(255, 255, 255, 0.08);
+      --badge-text: #e4e4e7;
+      --input-bg: rgba(9, 9, 11, 0.72);
+      --input-border: rgba(255, 255, 255, 0.16);
+      --input-text: #ffffff;
+      --btn-bg: #ffffff;
+      --btn-text: #09090b;
+      --accent: #ffffff;
+      --font-body: 'Inter', sans-serif;
+      --font-heading: 'Inter', sans-serif;
+      --overlay: rgba(9, 9, 11, 0.78);
+      --radius-shell: 1.5rem;
+      --radius-input: 0.75rem;
+      --shadow-shell: 0 25px 50px -12px rgba(0, 0, 0, 0.55);
+    }
+
+    /* 1. DARK PRO */
+    [data-theme="dark-pro"] {
+      --bg-page: #07080d;
+      --bg-gradient: radial-gradient(circle at 50% 0%, #171a26 0%, #07080d 65%);
+      --card-bg: rgba(17, 19, 27, 0.92);
+      --card-border: rgba(56, 189, 248, 0.24);
+      --text-primary: #f8fafc;
+      --text-secondary: #94a3b8;
+      --badge-bg: rgba(56, 189, 248, 0.14);
+      --badge-text: #7dd3fc;
+      --input-bg: rgba(7, 8, 13, 0.8);
+      --input-border: rgba(148, 163, 184, 0.22);
+      --input-text: #f8fafc;
+      --btn-bg: linear-gradient(135deg, #38bdf8 0%, #f8fafc 100%);
+      --btn-text: #07080d;
+      --accent: #38bdf8;
+      --font-heading: 'Inter', sans-serif;
+      --overlay: rgba(7, 8, 13, 0.8);
+    }
+
+    /* 2. CLEAN CLINIC */
+    [data-theme="clean-clinic"] {
+      --bg-page: #eef6ff;
+      --bg-gradient: linear-gradient(135deg, #e0f2fe 0%, #f8fafc 55%, #eff6ff 100%);
+      --card-bg: #ffffff;
+      --card-border: #dbeafe;
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --badge-bg: #e0f2fe;
+      --badge-text: #0369a1;
+      --input-bg: #f8fafc;
+      --input-border: #cbd5e1;
+      --input-text: #0f172a;
+      --btn-bg: #0284c7;
+      --btn-text: #ffffff;
+      --accent: #0284c7;
+      --font-heading: 'Inter', sans-serif;
+      --shadow-shell: 0 24px 60px rgba(2, 132, 199, 0.16);
+    }
+
+    /* 3. LUXURY GOLD */
+    [data-theme="luxury-gold"] {
+      --bg-page: #0a0806;
+      --bg-gradient: radial-gradient(circle at 50% 0%, #2b2112 0%, #0a0806 70%);
+      --card-bg: rgba(18, 14, 10, 0.95);
+      --card-border: rgba(212, 175, 55, 0.45);
+      --text-primary: #fbf4e4;
+      --text-secondary: #cbb994;
+      --badge-bg: rgba(212, 175, 55, 0.14);
+      --badge-text: #f3d98b;
+      --input-bg: rgba(10, 8, 6, 0.85);
+      --input-border: rgba(212, 175, 55, 0.35);
+      --input-text: #fbf4e4;
+      --btn-bg: linear-gradient(110deg, #b88d22 0%, #f5dc8f 45%, #d4af37 65%, #f5dc8f 85%, #b88d22 100%);
+      --btn-text: #140f07;
+      --accent: #d4af37;
+      --font-heading: 'Playfair Display', serif;
+      --radius-shell: 0.75rem;
+      --radius-input: 0.375rem;
+      --overlay: rgba(10, 8, 6, 0.82);
+    }
+
+    /* 4. WARM CRAFT */
+    [data-theme="warm-craft"] {
+      --bg-page: #f3ebe0;
+      --bg-gradient: linear-gradient(180deg, #f8f2ea 0%, #eadfce 100%);
+      --card-bg: #fffdf9;
+      --card-border: #d9c7b2;
+      --text-primary: #2d1e15;
+      --text-secondary: #6d5546;
+      --badge-bg: #f1e3d3;
+      --badge-text: #934627;
+      --input-bg: #fbf7f1;
+      --input-border: #d7c3ac;
+      --input-text: #2d1e15;
+      --btn-bg: #934627;
+      --btn-text: #fffdf9;
+      --accent: #934627;
+      --font-heading: 'Fraunces', serif;
+      --radius-shell: 1rem;
+      --radius-input: 0.5rem;
+      --shadow-shell: 0 18px 40px rgba(69, 43, 25, 0.14);
+      --overlay: rgba(243, 235, 224, 0.88);
+    }
+
+    /* 5. NEO POP */
+    [data-theme="neo-pop"] {
+      --bg-page: #fde047;
+      --bg-gradient: radial-gradient(circle at 20% 20%, #fef08a 0%, #facc15 60%, #fb923c 100%);
+      --card-bg: #ffffff;
+      --card-border: #09090b;
+      --text-primary: #09090b;
+      --text-secondary: #3f3f46;
+      --badge-bg: #a3e635;
+      --badge-text: #09090b;
+      --input-bg: #ffffff;
+      --input-border: #09090b;
+      --input-text: #09090b;
+      --btn-bg: #ec4899;
+      --btn-text: #ffffff;
+      --accent: #ec4899;
+      --font-body: 'Space Grotesk', sans-serif;
+      --font-heading: 'Space Grotesk', sans-serif;
+      --radius-shell: 1rem;
+      --radius-input: 0.5rem;
+      --shadow-shell: 8px 8px 0 #09090b;
+      --overlay: rgba(250, 204, 21, 0.78);
+    }
+
+    /* 6. GLASS AURORA */
+    [data-theme="glass-aurora"] {
+      --bg-page: #050816;
+      --bg-gradient: radial-gradient(circle at 50% 10%, #111827 0%, #050816 75%);
+      --card-bg: rgba(255, 255, 255, 0.08);
+      --card-border: rgba(255, 255, 255, 0.22);
+      --text-primary: #f8fafc;
+      --text-secondary: #cbd5e1;
+      --badge-bg: rgba(167, 139, 250, 0.22);
+      --badge-text: #ddd6fe;
+      --input-bg: rgba(15, 23, 42, 0.45);
+      --input-border: rgba(255, 255, 255, 0.22);
+      --input-text: #ffffff;
+      --btn-bg: linear-gradient(135deg, #6366f1 0%, #06b6d4 100%);
+      --btn-text: #ffffff;
+      --accent: #22d3ee;
+      --font-body: 'Space Grotesk', sans-serif;
+      --font-heading: 'Space Grotesk', sans-serif;
+      --overlay: rgba(5, 8, 22, 0.72);
+    }
+
+    /* 7. ZEN NATURE */
+    [data-theme="zen-nature"] {
+      --bg-page: #eef3ec;
+      --bg-gradient: linear-gradient(180deg, #f4f7f2 0%, #e1eadf 100%);
+      --card-bg: #fcfdfb;
+      --card-border: #cedbc9;
+      --text-primary: #1f3023;
+      --text-secondary: #536858;
+      --badge-bg: #e0ebdd;
+      --badge-text: #2f5d3a;
+      --input-bg: #f6f9f5;
+      --input-border: #c5d4c0;
+      --input-text: #1f3023;
+      --btn-bg: #3b6e4c;
+      --btn-text: #fcfdfb;
+      --accent: #3b6e4c;
+      --font-heading: 'Fraunces', serif;
+      --radius-shell: 1.75rem;
+      --radius-input: 0.9rem;
+      --shadow-shell: 0 22px 45px rgba(31, 48, 35, 0.12);
+    }
+
+    /* 8. VIP TICKET */
+    [data-theme="vip-ticket"] {
+      --bg-page: #09090b;
+      --bg-gradient: radial-gradient(circle at 50% 0%, #3b0764 0%, #09090b 65%);
+      --card-bg: #141419;
+      --card-border: rgba(244, 114, 182, 0.35);
+      --text-primary: #fafafa;
+      --text-secondary: #a1a1aa;
+      --badge-bg: rgba(244, 114, 182, 0.16);
+      --badge-text: #f9a8d4;
+      --input-bg: #09090b;
+      --input-border: rgba(255, 255, 255, 0.18);
+      --input-text: #ffffff;
+      --btn-bg: linear-gradient(135deg, #f43f5e 0%, #a855f7 100%);
+      --btn-text: #ffffff;
+      --accent: #f472b6;
+      --font-heading: 'Bebas Neue', sans-serif;
+      --radius-shell: 1.25rem;
+      --overlay: rgba(9, 9, 11, 0.8);
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+
+    body {
+      font-family: var(--font-body);
+      background-color: var(--bg-page);
+      background-image: var(--bg-gradient);
+      background-attachment: fixed;
+      color: var(--text-primary);
+      min-height: 100vh;
+      margin: 0;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    .surface {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius-shell);
+      box-shadow: var(--shadow-shell);
+      backdrop-filter: blur(14px);
+    }
+
+    [data-theme="neo-pop"] .surface {
+      border: 2px solid #09090b;
+      box-shadow: 4px 4px 0 #09090b;
+      backdrop-filter: none;
+    }
+
+    .muted {
+      color: var(--text-secondary);
+    }
+
+    .heading {
+      font-family: var(--font-heading);
+    }
+
+    .chip {
+      background: var(--badge-bg);
+      color: var(--badge-text);
+    }
+
+    .field {
+      width: 100%;
+      background: var(--input-bg);
+      border: 1px solid var(--input-border);
+      color: var(--input-text);
+      border-radius: var(--radius-input);
+      padding: 0.7rem 0.9rem;
+      font-size: 0.875rem;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .field:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent);
+    }
+    .field option {
+      color: #111827;
+      background: #ffffff;
+    }
+
+    .btn-primary {
+      background: var(--btn-bg);
+      color: var(--btn-text);
+      border-radius: var(--radius-input);
+      font-weight: 600;
+      transition: transform 0.15s ease, opacity 0.15s ease;
+    }
+    .btn-primary:hover:not(:disabled) {
+      opacity: 0.94;
+      transform: translateY(-1px);
+    }
+    .btn-primary:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .btn-ghost {
+      background: var(--badge-bg);
+      color: var(--badge-text);
+      border-radius: var(--radius-input);
+      font-weight: 600;
+      transition: opacity 0.15s ease;
+    }
+    .btn-ghost:hover {
+      opacity: 0.86;
+    }
+
+    .mp-header {
+      background: var(--btn-bg);
+      color: var(--btn-text);
+      padding-bottom: 5.5rem;
+    }
+
+    .header-icon-btn {
+      width: 2.25rem;
+      height: 2.25rem;
+      border-radius: 9999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: color-mix(in srgb, currentColor 14%, transparent);
+      color: inherit;
+      transition: transform 0.15s ease, opacity 0.15s ease;
+    }
+    .header-icon-btn:hover {
+      opacity: 0.85;
+      transform: translateY(-1px);
+    }
+
+    .qa-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.45rem;
+      text-align: center;
+      cursor: pointer;
+    }
+    .qa-circle {
+      width: 3.5rem;
+      height: 3.5rem;
+      border-radius: 9999px;
+      background: var(--badge-bg);
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.15s ease;
+    }
+    .qa-btn:hover .qa-circle {
+      transform: translateY(-2px);
+    }
+
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 40;
+      background: var(--card-bg);
+      backdrop-filter: blur(16px);
+      border-top: 1px solid var(--card-border);
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+    .bottom-nav-inner {
+      max-width: 32rem;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+    }
+
+    .nav-item {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 0.2rem;
+      padding: 0.65rem 0.25rem 0.55rem;
+      color: var(--text-secondary);
+      font-size: 10px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: color 0.15s ease;
+    }
+    .nav-item.is-active {
+      color: var(--accent);
+    }
+    .nav-item.is-active::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      width: 24px;
+      height: 3px;
+      border-radius: 9999px;
+      background: var(--accent);
+    }
+
+    .row-item {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 0.8rem 0;
+      border-bottom: 1px solid var(--card-border);
+    }
+    .row-item:last-child {
+      border-bottom: 0;
+      padding-bottom: 0.15rem;
+    }
+    .row-item:first-child {
+      padding-top: 0.15rem;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+      }
+    }
+  </style>
 </head>
-<body class="bg-slate-950 text-slate-100 min-h-screen antialiased">
+<body data-theme="dark-pro" class="antialiased">
 
   <!-- PANTALLA DE LOGIN -->
   <section id="loginView" class="min-h-screen flex items-center justify-center p-4">
-    <div class="w-full max-w-sm bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-2xl space-y-5">
-      <div class="text-center space-y-1.5">
-        <span class="inline-block text-[11px] font-semibold uppercase tracking-widest px-3 py-1 rounded-full bg-blue-500/15 text-blue-300">
-          Plan Pro • Acceso Privado
-        </span>
-        <h1 class="text-xl font-bold text-white">Panel de Gestión</h1>
-        <p class="text-xs text-slate-400">Ingresá tu PIN de administrador para editar tu portal, cursos y QRs.</p>
+    <div class="w-full max-w-sm surface p-6 sm:p-7 space-y-5 text-center">
+      <div class="flex flex-col items-center space-y-2.5">
+        <div class="w-20 h-20 rounded-full p-1 border-2" style="border-color: var(--accent); background: var(--card-bg);">
+          <img id="loginAvatarImg" src="" alt="Marca" class="w-full h-full rounded-full object-cover" hidden />
+          <div id="loginAvatarFallback" class="w-full h-full rounded-full chip flex items-center justify-center text-xl font-bold">
+            QR
+          </div>
+        </div>
+        <div>
+          <span class="inline-block text-[10px] font-semibold uppercase tracking-widest px-2.5 py-0.5 rounded-full chip mb-1.5">
+            Plan Pro
+          </span>
+          <h1 id="loginBrand" class="heading text-xl font-bold leading-tight">Mi Academia</h1>
+          <p class="text-xs muted mt-0.5">Panel de gestión</p>
+        </div>
       </div>
 
-      <form id="loginForm" class="space-y-4">
+      <form id="loginForm" class="space-y-4 text-left">
         <div>
-          <label for="inputPin" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">
+          <label for="inputPin" class="block text-xs font-semibold uppercase tracking-wider muted mb-1.5">
             PIN de acceso
           </label>
           <input id="inputPin" type="password" inputmode="numeric" autocomplete="current-password" required
             placeholder="••••"
-            class="w-full rounded-xl bg-slate-950 border border-slate-700 px-4 py-3 text-center text-lg tracking-[0.35em] font-mono text-white focus:outline-none focus:border-blue-500" />
+            class="field text-center text-lg tracking-[0.35em] font-mono" />
         </div>
 
-        <div id="loginError" class="hidden rounded-xl bg-red-500/15 border border-red-500/35 text-red-300 text-xs px-3.5 py-2.5"></div>
+        <div id="loginError" class="rounded-xl bg-red-500/15 border border-red-500/35 text-red-400 text-xs px-3.5 py-2.5" hidden></div>
 
-        <button id="btnLogin" type="submit"
-          class="w-full rounded-xl bg-blue-600 hover:bg-blue-500 disabled:opacity-50 transition text-white font-semibold py-3 text-sm cursor-pointer">
+        <button id="btnLogin" type="submit" class="btn-primary w-full py-3 text-sm cursor-pointer">
           Ingresar al Panel
         </button>
       </form>
@@ -42,245 +450,174 @@
   </section>
 
   <!-- PANEL PRINCIPAL -->
-  <div id="appView" class="hidden min-h-screen flex flex-col">
+  <div id="appView" class="min-h-screen flex flex-col" hidden>
 
-    <!-- Header fijo -->
-    <header class="sticky top-0 z-30 bg-slate-900/95 backdrop-blur border-b border-slate-800 px-4 py-3">
-      <div class="max-w-3xl mx-auto flex items-center justify-between gap-2">
-        <div class="min-w-0">
-          <span class="block text-[10px] font-semibold uppercase tracking-widest text-blue-400">Plan Pro</span>
-          <h1 id="headerBrand" class="text-sm sm:text-base font-bold text-white truncate">Mi Academia</h1>
+    <!-- Header estilo Mercado Pago -->
+    <header class="mp-header">
+      <div class="max-w-lg md:max-w-2xl mx-auto px-4 pt-5 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-11 h-11 rounded-full overflow-hidden shrink-0 border-2 border-white/40 bg-black/15">
+            <img id="headerAvatarImg" src="" alt="Perfil" class="w-full h-full object-cover" hidden />
+            <div id="headerAvatarFallback" class="w-full h-full flex items-center justify-center text-sm font-bold">
+              QR
+            </div>
+          </div>
+          <div class="min-w-0">
+            <span class="block text-[11px] opacity-85 leading-none">Hola,</span>
+            <h1 id="headerBrand" class="heading text-base sm:text-lg font-bold truncate mt-0.5">Mi Academia</h1>
+          </div>
         </div>
+
         <div class="flex items-center gap-2 shrink-0">
-          <a href="index.html" target="_blank" rel="noopener noreferrer"
-            class="text-xs font-medium px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 transition">
-            Ver Portal
+          <a href="index.html" target="_blank" rel="noopener noreferrer" title="Ver portal público" aria-label="Ver portal público" class="header-icon-btn">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+            </svg>
           </a>
-          <button id="btnOpenPinModal" type="button"
-            class="text-xs font-medium px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 transition cursor-pointer">
-            PIN
+          <button id="btnOpenPinModal" type="button" title="Cambiar PIN" aria-label="Cambiar PIN" class="header-icon-btn cursor-pointer">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z" />
+            </svg>
           </button>
-          <button id="btnLogout" type="button"
-            class="text-xs font-medium px-2.5 py-1.5 rounded-lg bg-red-500/15 hover:bg-red-500/25 text-red-300 transition cursor-pointer">
-            Salir
+          <button id="btnLogout" type="button" title="Cerrar sesión" aria-label="Cerrar sesión" class="header-icon-btn cursor-pointer">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+            </svg>
           </button>
         </div>
       </div>
-
-      <!-- Navegación por pestañas -->
-      <nav class="max-w-3xl mx-auto grid grid-cols-4 gap-1.5 mt-3" role="tablist">
-        <button type="button" data-tab="portal" class="tab-btn rounded-xl py-2 text-xs font-semibold transition cursor-pointer">
-          Mi Portal
-        </button>
-        <button type="button" data-tab="cursos" class="tab-btn rounded-xl py-2 text-xs font-semibold transition cursor-pointer">
-          Cursos
-        </button>
-        <button type="button" data-tab="qrs" class="tab-btn rounded-xl py-2 text-xs font-semibold transition cursor-pointer">
-          Generar QRs
-        </button>
-        <button type="button" data-tab="alumnos" class="tab-btn rounded-xl py-2 text-xs font-semibold transition cursor-pointer">
-          Alumnos
-        </button>
-      </nav>
     </header>
 
-    <!-- Toast global -->
-    <div id="toastBox" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl text-xs font-semibold shadow-2xl border"></div>
-
-    <main class="flex-1 w-full max-w-3xl mx-auto p-4 pb-16 space-y-5">
+    <main class="flex-1 w-full max-w-lg md:max-w-2xl mx-auto px-4 -mt-20 pb-28 space-y-4">
 
       <!-- =====================================================================
-           TAB 1: MI PORTAL
+           TAB 1: INICIO (RESUMEN ESTILO MERCADO PAGO)
            ===================================================================== -->
-      <section id="tab-portal" class="tab-panel space-y-5">
+      <section id="tab-inicio" class="tab-panel space-y-4">
 
-        <!-- Selector de tema -->
-        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-3">
-          <div>
-            <h2 class="text-sm font-bold text-white">1. Diseño visual del portal</h2>
-            <p class="text-xs text-slate-400">Elegí cualquiera de los 8 estilos. El cambio se aplica al instante.</p>
-          </div>
-          <div id="themesGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
-        </div>
-
-        <!-- Fotos (Avatar y Fondo) -->
-        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-4">
-          <div>
-            <h2 class="text-sm font-bold text-white">2. Foto de perfil y fondo</h2>
-            <p class="text-xs text-slate-400">Subilas directo desde tu galería. Se optimizan y guardan en tu Drive.</p>
-          </div>
-
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <!-- Avatar -->
-            <div class="bg-slate-950 border border-slate-800 rounded-xl p-3.5 space-y-3">
-              <div class="flex items-center gap-3">
-                <img id="previewAvatar" src="" alt="Avatar" class="w-14 h-14 rounded-full object-cover bg-slate-800 border border-slate-700 hidden" />
-                <div id="previewAvatarEmpty" class="w-14 h-14 rounded-full bg-slate-800 border border-slate-700 flex items-center justify-center text-xs text-slate-400">
-                  Sin foto
-                </div>
-                <div class="min-w-0">
-                  <p class="text-xs font-semibold text-white">Foto de perfil</p>
-                  <p class="text-[11px] text-slate-400">Cuadrada recomendada</p>
-                </div>
-              </div>
-              <div class="flex gap-2">
-                <label class="flex-1 text-center text-xs font-semibold py-2 px-3 rounded-lg bg-blue-600 hover:bg-blue-500 text-white cursor-pointer transition">
-                  Subir foto
-                  <input id="fileAvatar" type="file" accept="image/*" class="hidden" />
-                </label>
-                <button id="btnClearAvatar" type="button"
-                  class="text-xs font-medium py-2 px-3 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 cursor-pointer transition">
-                  Quitar
-                </button>
-              </div>
+        <!-- Tarjeta principal de saldo / QRs disponibles -->
+        <div class="surface p-5 space-y-4">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <span class="text-xs font-medium muted">QRs disponibles</span>
+              <div id="homeDisponibles" class="heading text-5xl font-bold leading-none mt-1.5">0</div>
             </div>
+            <button type="button" data-goto="alumnos" class="text-xs font-semibold chip px-3 py-1.5 rounded-full cursor-pointer hover:opacity-85 transition">
+              Ver alumnos ›
+            </button>
+          </div>
 
-            <!-- Fondo -->
-            <div class="bg-slate-950 border border-slate-800 rounded-xl p-3.5 space-y-3">
-              <div class="flex items-center gap-3">
-                <img id="previewFondo" src="" alt="Fondo" class="w-14 h-14 rounded-lg object-cover bg-slate-800 border border-slate-700 hidden" />
-                <div id="previewFondoEmpty" class="w-14 h-14 rounded-lg bg-slate-800 border border-slate-700 flex items-center justify-center text-xs text-slate-400 text-center leading-tight">
-                  Del tema
-                </div>
-                <div class="min-w-0">
-                  <p class="text-xs font-semibold text-white">Foto de fondo</p>
-                  <p class="text-[11px] text-slate-400">Opcional</p>
-                </div>
-              </div>
-              <div class="flex gap-2">
-                <label class="flex-1 text-center text-xs font-semibold py-2 px-3 rounded-lg bg-blue-600 hover:bg-blue-500 text-white cursor-pointer transition">
-                  Subir fondo
-                  <input id="fileFondo" type="file" accept="image/*" class="hidden" />
-                </label>
-                <button id="btnClearFondo" type="button"
-                  class="text-xs font-medium py-2 px-3 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 cursor-pointer transition">
-                  Quitar
-                </button>
-              </div>
+          <div class="grid grid-cols-2 gap-3 pt-3 border-t" style="border-color: var(--card-border);">
+            <div>
+              <span class="block text-[11px] muted">Canjeados</span>
+              <strong id="homeUsados" class="text-lg font-bold">0</strong>
+            </div>
+            <div>
+              <span class="block text-[11px] muted">Cursos activos</span>
+              <strong id="homeCursosActivos" class="text-lg font-bold">0</strong>
             </div>
           </div>
         </div>
 
-        <!-- Identidad y textos -->
-        <form id="portalForm" class="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-4">
-          <h2 class="text-sm font-bold text-white">3. Textos y redes del portal</h2>
+        <!-- Accesos rápidos -->
+        <div class="surface p-4">
+          <div class="grid grid-cols-4 gap-2">
+            <button type="button" data-goto="qrs" class="qa-btn">
+              <span class="qa-circle">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M3 4a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1H4a1 1 0 01-1-1V4zm12 0a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1h-4a1 1 0 01-1-1V4zM3 16a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1H4a1 1 0 01-1-1v-4zm13 0h2m2 0h1m-5 4h2m2 0h1m-4-4v2m4-2v4" />
+                </svg>
+              </span>
+              <span class="text-[11px] font-medium muted leading-tight">Generar QRs</span>
+            </button>
 
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-            <div>
-              <label class="block text-xs text-slate-400 mb-1">Etiqueta superior (Badge)</label>
-              <input id="p_badge" type="text" class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-blue-500" />
-            </div>
-            <div>
-              <label class="block text-xs text-slate-400 mb-1">Nombre de marca / profesional</label>
-              <input id="p_nombre" type="text" required class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-blue-500" />
-            </div>
-            <div>
-              <label class="block text-xs text-slate-400 mb-1">Subtítulo</label>
-              <input id="p_subtitulo" type="text" class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-blue-500" />
-            </div>
-            <div>
-              <label class="block text-xs text-slate-400 mb-1">Slogan</label>
-              <input id="p_slogan" type="text" class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-blue-500" />
-            </div>
-            <div>
-              <label class="block text-xs text-slate-400 mb-1">Instagram (URL completa)</label>
-              <input id="p_instagram" type="url" placeholder="https://instagram.com/tuusuario" class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-blue-500" />
-            </div>
-            <div>
-              <label class="block text-xs text-slate-400 mb-1">WhatsApp (número con código o link)</label>
-              <input id="p_whatsapp" type="text" placeholder="Ej: 5491122334455" class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-blue-500" />
-            </div>
+            <button id="btnQuickNewCourse" type="button" class="qa-btn">
+              <span class="qa-circle">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v12m6-6H6" />
+                </svg>
+              </span>
+              <span class="text-[11px] font-medium muted leading-tight">Nuevo curso</span>
+            </button>
+
+            <button type="button" data-goto="portal" class="qa-btn">
+              <span class="qa-circle">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
+                </svg>
+              </span>
+              <span class="text-[11px] font-medium muted leading-tight">Editar portal</span>
+            </button>
+
+            <a href="index.html" target="_blank" rel="noopener noreferrer" class="qa-btn">
+              <span class="qa-circle">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                </svg>
+              </span>
+              <span class="text-[11px] font-medium muted leading-tight">Ver portal</span>
+            </a>
           </div>
+        </div>
 
-          <div>
-            <label class="block text-xs text-slate-400 mb-1">Texto al pie del portal</label>
-            <input id="p_textoPie" type="text" class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-blue-500" />
-          </div>
-
-          <details class="bg-slate-950/70 border border-slate-800 rounded-xl p-3.5">
-            <summary class="text-xs font-semibold text-slate-300 cursor-pointer select-none">
-              Textos del formulario y pantalla de éxito (opcional)
-            </summary>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-3.5">
-              <div>
-                <label class="block text-[11px] text-slate-400 mb-1">Placeholder Nombre</label>
-                <input id="p_placeholderNombre" type="text" class="w-full rounded-lg bg-slate-900 border border-slate-700 px-3 py-2 text-xs text-white" />
-              </div>
-              <div>
-                <label class="block text-[11px] text-slate-400 mb-1">Placeholder Email</label>
-                <input id="p_placeholderEmail" type="text" class="w-full rounded-lg bg-slate-900 border border-slate-700 px-3 py-2 text-xs text-white" />
-              </div>
-              <div class="sm:col-span-2">
-                <label class="block text-[11px] text-slate-400 mb-1">Ayuda debajo del email</label>
-                <input id="p_ayudaEmail" type="text" class="w-full rounded-lg bg-slate-900 border border-slate-700 px-3 py-2 text-xs text-white" />
-              </div>
-              <div>
-                <label class="block text-[11px] text-slate-400 mb-1">Texto botón principal</label>
-                <input id="p_botonCanjear" type="text" class="w-full rounded-lg bg-slate-900 border border-slate-700 px-3 py-2 text-xs text-white" />
-              </div>
-              <div>
-                <label class="block text-[11px] text-slate-400 mb-1">Título de éxito</label>
-                <input id="p_tituloExito" type="text" class="w-full rounded-lg bg-slate-900 border border-slate-700 px-3 py-2 text-xs text-white" />
-              </div>
-              <div class="sm:col-span-2">
-                <label class="block text-[11px] text-slate-400 mb-1">Descripción de éxito</label>
-                <input id="p_descripcionExito" type="text" class="w-full rounded-lg bg-slate-900 border border-slate-700 px-3 py-2 text-xs text-white" />
-              </div>
-              <div class="sm:col-span-2">
-                <label class="block text-[11px] text-slate-400 mb-1">Botón abrir Drive</label>
-                <input id="p_botonDrive" type="text" class="w-full rounded-lg bg-slate-900 border border-slate-700 px-3 py-2 text-xs text-white" />
-              </div>
-            </div>
-          </details>
-
-          <button id="btnSavePortal" type="submit"
-            class="w-full rounded-xl bg-blue-600 hover:bg-blue-500 disabled:opacity-50 transition text-white font-semibold py-3 text-sm cursor-pointer">
-            Guardar cambios del portal
+        <!-- Aviso si todavía no hay cursos -->
+        <div id="homeEmptyCourses" class="surface p-5 text-center space-y-3" hidden>
+          <p class="text-sm font-semibold">Todavía no creaste cursos</p>
+          <p class="text-xs muted">Creá tu primer curso con el link de Google Drive para empezar a generar QRs.</p>
+          <button id="btnHomeFirstCourse" type="button" class="btn-primary px-5 py-2.5 text-xs cursor-pointer">
+            + Crear primer curso
           </button>
-        </form>
+        </div>
+
+        <!-- Actividad reciente -->
+        <div class="surface p-4 sm:p-5 space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 class="heading text-sm font-bold">Últimos canjes</h2>
+            <button type="button" data-goto="alumnos" class="text-xs font-semibold cursor-pointer" style="color: var(--accent);">
+              Ver todo
+            </button>
+          </div>
+          <div id="homeActivity"></div>
+        </div>
       </section>
 
       <!-- =====================================================================
            TAB 2: CURSOS
            ===================================================================== -->
-      <section id="tab-cursos" class="tab-panel hidden space-y-4">
-        <div class="flex items-center justify-between gap-2">
+      <section id="tab-cursos" class="tab-panel space-y-4" hidden>
+        <div class="surface p-4 sm:p-5 flex items-center justify-between gap-3">
           <div>
-            <h2 class="text-base font-bold text-white">Tus Cursos</h2>
-            <p class="text-xs text-slate-400">Cada curso apunta a su propia carpeta de Google Drive.</p>
+            <h2 class="heading text-base font-bold">Tus cursos</h2>
+            <p class="text-xs muted">Cada curso apunta a su carpeta de Google Drive.</p>
           </div>
-          <button id="btnNewCourse" type="button"
-            class="rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold px-4 py-2.5 cursor-pointer transition shrink-0">
+          <button id="btnNewCourse" type="button" class="btn-primary text-xs px-4 py-2.5 cursor-pointer shrink-0">
             + Nuevo curso
           </button>
         </div>
 
-        <!-- Formulario Crear / Editar curso -->
-        <form id="courseForm" class="hidden bg-slate-900 border border-blue-500/40 rounded-2xl p-4 space-y-3.5">
+        <form id="courseForm" class="surface p-4 sm:p-5 space-y-3.5" style="border-color: var(--accent);" hidden>
           <div class="flex items-center justify-between">
-            <h3 id="courseFormTitle" class="text-sm font-bold text-white">Nuevo curso</h3>
-            <button id="btnCancelCourse" type="button" class="text-xs text-slate-400 hover:text-white cursor-pointer">Cancelar</button>
+            <h3 id="courseFormTitle" class="heading text-sm font-bold">Nuevo curso</h3>
+            <button id="btnCancelCourse" type="button" class="text-xs muted hover:opacity-80 cursor-pointer">Cancelar</button>
           </div>
           <input id="c_id" type="hidden" />
           <div>
-            <label class="block text-xs text-slate-400 mb-1">Nombre del curso</label>
-            <input id="c_nombre" type="text" required placeholder="Ej: Curso de Barbería Inicial"
-              class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-blue-500" />
+            <label for="c_nombre" class="block text-xs muted mb-1">Nombre del curso</label>
+            <input id="c_nombre" type="text" required placeholder="Ej: Curso de Barbería Inicial" class="field" />
           </div>
           <div>
-            <label class="block text-xs text-slate-400 mb-1">Link completo de la carpeta de Google Drive</label>
-            <input id="c_link" type="text" required placeholder="https://drive.google.com/drive/folders/..."
-              class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-blue-500" />
+            <label for="c_link" class="block text-xs muted mb-1">Link completo de la carpeta de Google Drive</label>
+            <input id="c_link" type="text" required placeholder="https://drive.google.com/drive/folders/..." class="field" />
           </div>
           <div>
-            <label class="block text-xs text-slate-400 mb-1">Estado</label>
-            <select id="c_activo" class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3.5 py-2.5 text-sm text-white">
+            <label for="c_activo" class="block text-xs muted mb-1">Estado</label>
+            <select id="c_activo" class="field">
               <option value="SI">Activo (habilitado para canjes)</option>
               <option value="NO">Pausado</option>
             </select>
           </div>
-          <button id="btnSaveCourse" type="submit"
-            class="w-full rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-semibold py-2.5 text-sm cursor-pointer transition">
+          <button id="btnSaveCourse" type="submit" class="btn-primary w-full py-2.5 text-sm cursor-pointer">
             Guardar curso
           </button>
         </form>
@@ -291,52 +628,47 @@
       <!-- =====================================================================
            TAB 3: GENERAR QRS
            ===================================================================== -->
-      <section id="tab-qrs" class="tab-panel hidden space-y-4">
-        <form id="qrForm" class="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-4">
+      <section id="tab-qrs" class="tab-panel space-y-4" hidden>
+        <form id="qrForm" class="surface p-4 sm:p-5 space-y-4">
           <div>
-            <h2 class="text-base font-bold text-white">Generar lote de tarjetas QR</h2>
-            <p class="text-xs text-slate-400">Se guardan automáticamente en tu planilla y se descargan en PDF A4.</p>
+            <h2 class="heading text-base font-bold">Generar lote de tarjetas QR</h2>
+            <p class="text-xs muted">Se guardan en tu planilla y se descargan en PDF A4.</p>
           </div>
 
           <div>
-            <label for="q_curso" class="block text-xs text-slate-400 mb-1">Curso destino</label>
-            <select id="q_curso" required class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3.5 py-2.5 text-sm text-white"></select>
+            <label for="q_curso" class="block text-xs muted mb-1">Curso destino</label>
+            <select id="q_curso" required class="field"></select>
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
             <div class="sm:col-span-2">
-              <label for="q_titulo" class="block text-xs text-slate-400 mb-1">Título arriba de cada tarjeta</label>
-              <input id="q_titulo" type="text" required placeholder="Ej: Curso Barbería"
-                class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3.5 py-2.5 text-sm text-white" />
+              <label for="q_titulo" class="block text-xs muted mb-1">Título arriba de cada tarjeta</label>
+              <input id="q_titulo" type="text" required placeholder="Ej: Curso Barbería" class="field" />
             </div>
             <div>
-              <label for="q_cantidad" class="block text-xs text-slate-400 mb-1">Cantidad (1–60)</label>
-              <input id="q_cantidad" type="number" min="1" max="60" value="30" required
-                class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3.5 py-2.5 text-sm text-white" />
+              <label for="q_cantidad" class="block text-xs muted mb-1">Cantidad (1–60)</label>
+              <input id="q_cantidad" type="number" min="1" max="60" value="30" required class="field" />
             </div>
           </div>
 
           <div>
-            <label for="q_prefijo" class="block text-xs text-slate-400 mb-1">Prefijo corto del código (máx. 8 letras)</label>
-            <input id="q_prefijo" type="text" maxlength="8" value="CURSO" required
-              class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3.5 py-2.5 text-sm font-mono uppercase text-white" />
+            <label for="q_prefijo" class="block text-xs muted mb-1">Prefijo corto del código (máx. 8 letras)</label>
+            <input id="q_prefijo" type="text" maxlength="8" value="CURSO" required class="field font-mono uppercase" />
           </div>
 
-          <details class="text-xs text-slate-400">
+          <details class="text-xs muted">
             <summary class="cursor-pointer select-none">Opción avanzada: URL del portal de canje</summary>
-            <input id="q_baseUrl" type="url" class="mt-2 w-full rounded-xl bg-slate-950 border border-slate-700 px-3.5 py-2 text-xs text-white" />
+            <input id="q_baseUrl" type="url" class="field mt-2 text-xs" />
           </details>
 
-          <button id="btnGenQr" type="submit"
-            class="w-full rounded-xl bg-blue-600 hover:bg-blue-500 disabled:opacity-50 text-white font-semibold py-3.5 text-sm cursor-pointer transition">
+          <button id="btnGenQr" type="submit" class="btn-primary w-full py-3.5 text-sm cursor-pointer">
             Generar lote y descargar PDF (A4)
           </button>
         </form>
 
-        <div id="qrResultBox" class="hidden bg-slate-900 border border-emerald-500/40 rounded-2xl p-4 text-center space-y-3">
+        <div id="qrResultBox" class="surface p-4 text-center space-y-3" style="border-color: #10b981;" hidden>
           <p id="qrResultMsg" class="text-sm font-semibold text-emerald-400"></p>
-          <button id="btnRedownloadPdf" type="button"
-            class="w-full rounded-xl bg-white hover:bg-slate-200 text-slate-950 font-semibold py-2.5 text-sm cursor-pointer transition">
+          <button id="btnRedownloadPdf" type="button" class="btn-ghost w-full py-2.5 text-sm cursor-pointer">
             Volver a descargar PDF
           </button>
         </div>
@@ -345,46 +677,237 @@
       <!-- =====================================================================
            TAB 4: ALUMNOS Y MÉTRICAS
            ===================================================================== -->
-      <section id="tab-alumnos" class="tab-panel hidden space-y-4">
+      <section id="tab-alumnos" class="tab-panel space-y-4" hidden>
         <div class="grid grid-cols-3 gap-2.5">
-          <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3.5 text-center">
-            <span class="block text-[11px] text-slate-400">Disponibles</span>
-            <strong id="kpiDisponibles" class="text-xl font-bold text-emerald-400">0</strong>
+          <div class="surface p-3.5 text-center">
+            <span class="block text-[11px] muted">Disponibles</span>
+            <strong id="kpiDisponibles" class="heading text-xl font-bold">0</strong>
           </div>
-          <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3.5 text-center">
-            <span class="block text-[11px] text-slate-400">Canjeados</span>
-            <strong id="kpiUsados" class="text-xl font-bold text-blue-400">0</strong>
+          <div class="surface p-3.5 text-center">
+            <span class="block text-[11px] muted">Canjeados</span>
+            <strong id="kpiUsados" class="heading text-xl font-bold" style="color: var(--accent);">0</strong>
           </div>
-          <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3.5 text-center">
-            <span class="block text-[11px] text-slate-400">Total QRs</span>
-            <strong id="kpiTotal" class="text-xl font-bold text-white">0</strong>
+          <div class="surface p-3.5 text-center">
+            <span class="block text-[11px] muted">Total QRs</span>
+            <strong id="kpiTotal" class="heading text-xl font-bold">0</strong>
           </div>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-          <select id="filterCurso" class="rounded-xl bg-slate-900 border border-slate-800 px-3.5 py-2.5 text-xs text-white">
+          <select id="filterCurso" class="field text-xs">
             <option value="">Todos los cursos</option>
           </select>
-          <input id="searchAlumno" type="search" placeholder="Buscar por nombre, email o código..."
-            class="rounded-xl bg-slate-900 border border-slate-800 px-3.5 py-2.5 text-xs text-white" />
+          <input id="searchAlumno" type="search" placeholder="Buscar por nombre, email o código..." class="field text-xs" />
         </div>
 
-        <div id="alumnosList" class="space-y-2.5"></div>
+        <div class="surface p-4">
+          <div id="alumnosList"></div>
+        </div>
+      </section>
+
+      <!-- =====================================================================
+           TAB 5: PORTAL (DISEÑO, FOTOS Y TEXTOS)
+           ===================================================================== -->
+      <section id="tab-portal" class="tab-panel space-y-4" hidden>
+
+        <!-- Diseño -->
+        <div class="surface p-4 sm:p-5 space-y-3">
+          <div>
+            <h2 class="heading text-sm font-bold">1. Diseño visual</h2>
+            <p class="text-xs muted">Tocá un estilo para previsualizarlo al instante. Guardá abajo para aplicarlo.</p>
+          </div>
+          <div id="themesGrid" class="grid grid-cols-2 gap-2.5"></div>
+        </div>
+
+        <!-- Fotos -->
+        <div class="surface p-4 sm:p-5 space-y-4">
+          <div>
+            <h2 class="heading text-sm font-bold">2. Foto de perfil y fondo</h2>
+            <p class="text-xs muted">Subilas desde tu galería. Se optimizan y guardan en tu Drive.</p>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <div class="p-3.5 rounded-xl border space-y-3" style="border-color: var(--card-border); background: var(--input-bg);">
+              <div class="flex items-center gap-3">
+                <img id="previewAvatar" src="" alt="Avatar" class="w-14 h-14 rounded-full object-cover border" style="border-color: var(--card-border);" hidden />
+                <div id="previewAvatarEmpty" class="w-14 h-14 rounded-full chip flex items-center justify-center text-[11px] font-medium">
+                  Sin foto
+                </div>
+                <div class="min-w-0">
+                  <p class="text-xs font-semibold">Foto de perfil</p>
+                  <p class="text-[11px] muted">Cuadrada recomendada</p>
+                </div>
+              </div>
+              <div class="flex gap-2">
+                <label class="btn-primary flex-1 text-center text-xs py-2 px-3 cursor-pointer">
+                  Subir foto
+                  <input id="fileAvatar" type="file" accept="image/*" class="hidden" />
+                </label>
+                <button id="btnClearAvatar" type="button" class="btn-ghost text-xs py-2 px-3 cursor-pointer">
+                  Quitar
+                </button>
+              </div>
+            </div>
+
+            <div class="p-3.5 rounded-xl border space-y-3" style="border-color: var(--card-border); background: var(--input-bg);">
+              <div class="flex items-center gap-3">
+                <img id="previewFondo" src="" alt="Fondo" class="w-14 h-14 rounded-lg object-cover border" style="border-color: var(--card-border);" hidden />
+                <div id="previewFondoEmpty" class="w-14 h-14 rounded-lg chip flex items-center justify-center text-[11px] font-medium text-center leading-tight">
+                  Del tema
+                </div>
+                <div class="min-w-0">
+                  <p class="text-xs font-semibold">Foto de fondo</p>
+                  <p class="text-[11px] muted">Opcional</p>
+                </div>
+              </div>
+              <div class="flex gap-2">
+                <label class="btn-primary flex-1 text-center text-xs py-2 px-3 cursor-pointer">
+                  Subir fondo
+                  <input id="fileFondo" type="file" accept="image/*" class="hidden" />
+                </label>
+                <button id="btnClearFondo" type="button" class="btn-ghost text-xs py-2 px-3 cursor-pointer">
+                  Quitar
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Textos y redes -->
+        <form id="portalForm" class="surface p-4 sm:p-5 space-y-4">
+          <h2 class="heading text-sm font-bold">3. Textos y redes del portal</h2>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <div>
+              <label for="p_badge" class="block text-xs muted mb-1">Etiqueta superior (Badge)</label>
+              <input id="p_badge" type="text" class="field" />
+            </div>
+            <div>
+              <label for="p_nombre" class="block text-xs muted mb-1">Nombre de marca / profesional</label>
+              <input id="p_nombre" type="text" required class="field" />
+            </div>
+            <div>
+              <label for="p_subtitulo" class="block text-xs muted mb-1">Subtítulo</label>
+              <input id="p_subtitulo" type="text" class="field" />
+            </div>
+            <div>
+              <label for="p_slogan" class="block text-xs muted mb-1">Slogan</label>
+              <input id="p_slogan" type="text" class="field" />
+            </div>
+            <div>
+              <label for="p_instagram" class="block text-xs muted mb-1">Instagram (URL completa)</label>
+              <input id="p_instagram" type="url" placeholder="https://instagram.com/tuusuario" class="field" />
+            </div>
+            <div>
+              <label for="p_whatsapp" class="block text-xs muted mb-1">WhatsApp (número con código o link)</label>
+              <input id="p_whatsapp" type="text" placeholder="Ej: 5491122334455" class="field" />
+            </div>
+          </div>
+
+          <div>
+            <label for="p_textoPie" class="block text-xs muted mb-1">Texto al pie del portal</label>
+            <input id="p_textoPie" type="text" class="field" />
+          </div>
+
+          <details class="rounded-xl border p-3.5" style="border-color: var(--card-border);">
+            <summary class="text-xs font-semibold muted cursor-pointer select-none">
+              Textos del formulario y pantalla de éxito (opcional)
+            </summary>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-3.5">
+              <div>
+                <label for="p_placeholderNombre" class="block text-[11px] muted mb-1">Placeholder Nombre</label>
+                <input id="p_placeholderNombre" type="text" class="field text-xs" />
+              </div>
+              <div>
+                <label for="p_placeholderEmail" class="block text-[11px] muted mb-1">Placeholder Email</label>
+                <input id="p_placeholderEmail" type="text" class="field text-xs" />
+              </div>
+              <div class="sm:col-span-2">
+                <label for="p_ayudaEmail" class="block text-[11px] muted mb-1">Ayuda debajo del email</label>
+                <input id="p_ayudaEmail" type="text" class="field text-xs" />
+              </div>
+              <div>
+                <label for="p_botonCanjear" class="block text-[11px] muted mb-1">Texto botón principal</label>
+                <input id="p_botonCanjear" type="text" class="field text-xs" />
+              </div>
+              <div>
+                <label for="p_tituloExito" class="block text-[11px] muted mb-1">Título de éxito</label>
+                <input id="p_tituloExito" type="text" class="field text-xs" />
+              </div>
+              <div class="sm:col-span-2">
+                <label for="p_descripcionExito" class="block text-[11px] muted mb-1">Descripción de éxito</label>
+                <input id="p_descripcionExito" type="text" class="field text-xs" />
+              </div>
+              <div class="sm:col-span-2">
+                <label for="p_botonDrive" class="block text-[11px] muted mb-1">Botón abrir Drive</label>
+                <input id="p_botonDrive" type="text" class="field text-xs" />
+              </div>
+            </div>
+          </details>
+
+          <button id="btnSavePortal" type="submit" class="btn-primary w-full py-3 text-sm cursor-pointer">
+            Guardar cambios del portal
+          </button>
+        </form>
       </section>
     </main>
+
+    <!-- BARRA DE NAVEGACIÓN INFERIOR -->
+    <nav class="bottom-nav" role="tablist" aria-label="Navegación principal">
+      <div class="bottom-nav-inner">
+        <button type="button" data-tab="inicio" class="nav-item tab-btn is-active">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+          </svg>
+          <span>Inicio</span>
+        </button>
+
+        <button type="button" data-tab="cursos" class="nav-item tab-btn">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+          </svg>
+          <span>Cursos</span>
+        </button>
+
+        <button type="button" data-tab="qrs" class="nav-item tab-btn">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 4a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1H4a1 1 0 01-1-1V4zm12 0a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1h-4a1 1 0 01-1-1V4zM3 16a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1H4a1 1 0 01-1-1v-4zm13 0h2m2 0h1m-5 4h2m2 0h1m-4-4v2m4-2v4" />
+          </svg>
+          <span>QRs</span>
+        </button>
+
+        <button type="button" data-tab="alumnos" class="nav-item tab-btn">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
+          </svg>
+          <span>Alumnos</span>
+        </button>
+
+        <button type="button" data-tab="portal" class="nav-item tab-btn">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M7 21a4 4 0 01-4-4V5a2 2 0 012-2h4a2 2 0 012 2v12a4 4 0 01-4 4zm0 0h12a2 2 0 002-2v-4a2 2 0 00-2-2h-2.343M11 7.343l1.657-1.657a2 2 0 012.828 0l2.829 2.829a2 2 0 010 2.828l-8.486 8.485M7 17h.01" />
+          </svg>
+          <span>Portal</span>
+        </button>
+      </div>
+    </nav>
   </div>
 
-  <!-- MODAL CAMBIAR PIN -->
-  <div id="pinModal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
-    <form id="pinForm" class="w-full max-w-xs bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
-      <h3 class="text-sm font-bold text-white">Cambiar PIN de acceso</h3>
-      <input id="nuevoPinInput" type="password" inputmode="numeric" minlength="4" required placeholder="Nuevo PIN (mín. 4 caracteres)"
-        class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3.5 py-2.5 text-sm text-white text-center font-mono tracking-widest" />
+  <!-- TOAST GLOBAL -->
+  <div id="toastBox" class="surface fixed bottom-24 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 text-xs font-semibold shadow-2xl" hidden></div>
+
+  <!-- MODAL CAMBIAR PIN (HOJA INFERIOR EN MÓVIL) -->
+  <div id="pinModal" class="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4" hidden>
+    <form id="pinForm" class="surface w-full sm:max-w-xs rounded-b-none sm:rounded-2xl p-5 space-y-4">
+      <h3 class="heading text-sm font-bold">Cambiar PIN de acceso</h3>
+      <input id="nuevoPinInput" type="password" inputmode="numeric" minlength="4" required
+        placeholder="Nuevo PIN (mín. 4 caracteres)"
+        class="field text-center font-mono tracking-widest" />
       <div class="flex gap-2">
-        <button id="btnCancelPin" type="button" class="flex-1 rounded-xl bg-slate-800 py-2.5 text-xs font-semibold text-slate-300 cursor-pointer">
+        <button id="btnCancelPin" type="button" class="btn-ghost flex-1 py-2.5 text-xs cursor-pointer">
           Cancelar
         </button>
-        <button type="submit" class="flex-1 rounded-xl bg-blue-600 py-2.5 text-xs font-semibold text-white cursor-pointer">
+        <button type="submit" class="btn-primary flex-1 py-2.5 text-xs cursor-pointer">
           Guardar PIN
         </button>
       </div>
@@ -405,11 +928,15 @@
         { id: "zen-nature", nombre: "Zen Nature", desc: "Yoga · Terapias" },
         { id: "vip-ticket", nombre: "VIP Ticket", desc: "Música · Eventos" }
       ];
+      const VALID_THEMES = new Set(TEMAS.map((t) => t.id));
 
       const SESSION_PIN_KEY = "qr_pro_admin_pin_" + (cfg.apiUrl || "default");
+      const CACHE_PORTAL_KEY = "qr_pro_portal_cache_" + (cfg.apiUrl || "default");
+
       let currentPin = sessionStorage.getItem(SESSION_PIN_KEY) || "";
       let state = { portal: {}, cursos: [], resumen: {}, alumnos: [] };
-      let selectedTheme = "dark-pro";
+      let selectedTheme = cfg.tema || "dark-pro";
+      let activeTab = "inicio";
       let ultimoLotePdf = null;
 
       const loginView = document.getElementById("loginView");
@@ -417,15 +944,81 @@
       const loginError = document.getElementById("loginError");
       const toastBox = document.getElementById("toastBox");
 
+      function aplicarTemaPanel(tema) {
+        document.body.setAttribute("data-theme", VALID_THEMES.has(tema) ? tema : "dark-pro");
+      }
+
+      function obtenerIniciales(nombre) {
+        return String(nombre || "QR")
+          .split(" ")
+          .filter(Boolean)
+          .slice(0, 2)
+          .map((w) => w[0].toUpperCase())
+          .join("") || "QR";
+      }
+
+      function pintarAvatar(imgEl, fbEl, url, nombre) {
+        fbEl.textContent = obtenerIniciales(nombre);
+        if (url && !String(url).startsWith("assets/")) {
+          imgEl.onload = () => {
+            imgEl.hidden = false;
+            fbEl.hidden = true;
+          };
+          imgEl.onerror = () => {
+            imgEl.hidden = true;
+            fbEl.hidden = false;
+          };
+          imgEl.src = url;
+        } else {
+          imgEl.removeAttribute("src");
+          imgEl.hidden = true;
+          fbEl.hidden = false;
+        }
+      }
+
+      function guardarCachePortal(portal) {
+        try {
+          if (portal && typeof portal === "object") {
+            localStorage.setItem(CACHE_PORTAL_KEY, JSON.stringify(portal));
+          }
+        } catch (_) {}
+      }
+
+      function aplicarBrandingLogin(portal) {
+        const p = portal || {};
+        const marca = cfg.marca || {};
+        const nombre = p.nombre || marca.nombre || "Mi Academia";
+        const tema = p.tema || cfg.tema || "dark-pro";
+        const avatar = p.avatarUrl !== undefined ? p.avatarUrl : (marca.avatarUrl || "");
+        aplicarTemaPanel(tema);
+        document.getElementById("loginBrand").textContent = nombre;
+        pintarAvatar(
+          document.getElementById("loginAvatarImg"),
+          document.getElementById("loginAvatarFallback"),
+          avatar,
+          nombre
+        );
+      }
+
+      // Hidratar pantalla de login con el cache del portal si existe
+      (function initLoginBranding() {
+        let cached = null;
+        try {
+          const raw = localStorage.getItem(CACHE_PORTAL_KEY);
+          if (raw) cached = JSON.parse(raw);
+        } catch (_) {}
+        aplicarBrandingLogin(cached);
+      })();
+
       function showToast(msg, isError) {
         toastBox.textContent = msg;
-        toastBox.className = "fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl text-xs font-semibold shadow-2xl border " +
-          (isError
-            ? "bg-red-950/95 border-red-500/50 text-red-200"
-            : "bg-emerald-950/95 border-emerald-500/50 text-emerald-200");
-        toastBox.classList.remove("hidden");
+        toastBox.style.borderColor = isError ? "#ef4444" : "#10b981";
+        toastBox.style.color = isError ? "#fca5a5" : "";
+        toastBox.hidden = false;
         clearTimeout(showToast._t);
-        showToast._t = setTimeout(() => toastBox.classList.add("hidden"), 3200);
+        showToast._t = setTimeout(() => {
+          toastBox.hidden = true;
+        }, 3200);
       }
 
       async function callApi(payload) {
@@ -452,22 +1045,49 @@
           const btn = document.createElement("button");
           btn.type = "button";
           const active = t.id === selectedTheme;
-          btn.className = "rounded-xl p-2.5 text-left border transition cursor-pointer " +
-            (active
-              ? "bg-blue-600/20 border-blue-400 text-white"
-              : "bg-slate-950 border-slate-800 text-slate-300 hover:border-slate-700");
+          btn.className = "rounded-xl p-2 text-left border transition cursor-pointer";
+          btn.style.borderColor = active ? "var(--accent)" : "var(--card-border)";
+          btn.style.background = "var(--input-bg)";
+          btn.style.outline = active ? "2px solid var(--accent)" : "none";
+
+          const preview = document.createElement("div");
+          preview.setAttribute("data-theme", t.id);
+          preview.className = "w-full h-14 rounded-lg p-2 flex flex-col justify-between mb-2 border";
+          preview.style.background = "var(--bg-page)";
+          preview.style.backgroundImage = "var(--bg-gradient)";
+          preview.style.borderColor = "var(--card-border)";
+
+          const topRow = document.createElement("div");
+          topRow.className = "flex items-center justify-between";
+          const dot = document.createElement("span");
+          dot.className = "w-2.5 h-2.5 rounded-full";
+          dot.style.background = "var(--accent)";
+          const pill = document.createElement("span");
+          pill.className = "w-6 h-1.5 rounded-full opacity-70";
+          pill.style.background = "var(--text-secondary)";
+          topRow.appendChild(dot);
+          topRow.appendChild(pill);
+
+          const bar = document.createElement("div");
+          bar.className = "w-full h-2.5 rounded-full";
+          bar.style.background = "var(--btn-bg)";
+
+          preview.appendChild(topRow);
+          preview.appendChild(bar);
 
           const title = document.createElement("div");
-          title.className = "text-xs font-bold";
+          title.className = "text-xs font-bold leading-tight";
           title.textContent = t.nombre;
           const desc = document.createElement("div");
-          desc.className = "text-[10px] text-slate-400";
+          desc.className = "text-[10px] muted leading-tight mt-0.5";
           desc.textContent = t.desc;
 
+          btn.appendChild(preview);
           btn.appendChild(title);
           btn.appendChild(desc);
           btn.addEventListener("click", () => {
             selectedTheme = t.id;
+            aplicarTemaPanel(t.id);
             renderThemesGrid();
           });
           grid.appendChild(btn);
@@ -477,14 +1097,14 @@
       function setImagePreview(imgId, emptyId, url) {
         const img = document.getElementById(imgId);
         const empty = document.getElementById(emptyId);
-        if (url && !url.startsWith("assets/")) {
+        if (url && !String(url).startsWith("assets/")) {
           img.src = url;
-          img.classList.remove("hidden");
-          empty.classList.add("hidden");
+          img.hidden = false;
+          empty.hidden = true;
         } else {
-          img.src = "";
-          img.classList.add("hidden");
-          empty.classList.remove("hidden");
+          img.removeAttribute("src");
+          img.hidden = true;
+          empty.hidden = false;
         }
       }
 
@@ -496,8 +1116,15 @@
 
       function renderPortalForm() {
         const p = state.portal || {};
-        selectedTheme = p.tema || "dark-pro";
-        document.getElementById("headerBrand").textContent = p.nombre || "Mi Academia";
+        selectedTheme = VALID_THEMES.has(p.tema) ? p.tema : "dark-pro";
+        const nombre = p.nombre || "Mi Academia";
+        document.getElementById("headerBrand").textContent = nombre;
+        pintarAvatar(
+          document.getElementById("headerAvatarImg"),
+          document.getElementById("headerAvatarFallback"),
+          p.avatarUrl || "",
+          nombre
+        );
         renderThemesGrid();
         setImagePreview("previewAvatar", "previewAvatarEmpty", p.avatarUrl || "");
         setImagePreview("previewFondo", "previewFondoEmpty", p.fondoImagenUrl || "");
@@ -505,6 +1132,66 @@
           const el = document.getElementById("p_" + f);
           if (el) el.value = p[f] || "";
         });
+      }
+
+      function crearFilaMovimiento(a, mostrarEmail) {
+        const row = document.createElement("div");
+        row.className = "row-item";
+
+        const av = document.createElement("div");
+        av.className = "w-10 h-10 rounded-full chip flex items-center justify-center text-xs font-bold shrink-0";
+        av.textContent = obtenerIniciales(a.nombre);
+
+        const mid = document.createElement("div");
+        mid.className = "min-w-0 flex-1";
+        const nom = document.createElement("p");
+        nom.className = "text-sm font-semibold truncate";
+        nom.textContent = a.nombre;
+        const sub = document.createElement("p");
+        sub.className = "text-xs muted truncate";
+        sub.textContent = mostrarEmail ? `${a.email} · ${a.cursoNombre}` : a.cursoNombre;
+        mid.appendChild(nom);
+        mid.appendChild(sub);
+
+        const right = document.createElement("div");
+        right.className = "text-right shrink-0";
+        const cod = document.createElement("span");
+        cod.className = "block text-[11px] font-mono font-semibold";
+        cod.style.color = "var(--accent)";
+        cod.textContent = a.codigo;
+        const fec = document.createElement("span");
+        fec.className = "block text-[10px] muted mt-0.5";
+        fec.textContent = a.fecha;
+        right.appendChild(cod);
+        right.appendChild(fec);
+
+        row.appendChild(av);
+        row.appendChild(mid);
+        row.appendChild(right);
+        return row;
+      }
+
+      function renderInicio() {
+        const res = state.resumen || {};
+        const cursos = state.cursos || [];
+        const alumnos = state.alumnos || [];
+
+        document.getElementById("homeDisponibles").textContent = res.disponibles || 0;
+        document.getElementById("homeUsados").textContent = res.usados || 0;
+        document.getElementById("homeCursosActivos").textContent = cursos.filter((c) => c.activo === "SI").length;
+        document.getElementById("homeEmptyCourses").hidden = cursos.length > 0;
+
+        const act = document.getElementById("homeActivity");
+        act.innerHTML = "";
+        const recientes = alumnos.slice(0, 5);
+        if (!recientes.length) {
+          const empty = document.createElement("p");
+          empty.className = "text-xs muted py-3 text-center";
+          empty.textContent = "Todavía no hay canjes";
+          act.appendChild(empty);
+          return;
+        }
+        recientes.forEach((a) => act.appendChild(crearFilaMovimiento(a, false)));
       }
 
       function renderCursos() {
@@ -517,14 +1204,17 @@
         selFilter.innerHTML = '<option value="">Todos los cursos</option>';
 
         if (!state.cursos.length) {
-          list.innerHTML = '<div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 text-center text-xs text-slate-400">Todavía no creaste ningún curso. Tocá "+ Nuevo curso" para empezar.</div>';
+          const empty = document.createElement("div");
+          empty.className = "surface p-6 text-center text-xs muted";
+          empty.textContent = 'Todavía no creaste ningún curso. Tocá "+ Nuevo curso" para empezar.';
+          list.appendChild(empty);
           return;
         }
 
         state.cursos.forEach((c) => {
-          // Card en pestaña Cursos
           const card = document.createElement("div");
-          card.className = "bg-slate-900 border border-slate-800 rounded-2xl p-4 flex items-center justify-between gap-3";
+          card.className = "surface p-4 flex items-center justify-between gap-3";
+          if (c.activo !== "SI") card.style.opacity = "0.7";
 
           const left = document.createElement("div");
           left.className = "min-w-0 space-y-1";
@@ -532,19 +1222,20 @@
           const top = document.createElement("div");
           top.className = "flex items-center gap-2";
           const title = document.createElement("h3");
-          title.className = "text-sm font-bold text-white truncate";
+          title.className = "text-sm font-bold truncate";
           title.textContent = c.nombreCurso;
 
           const badge = document.createElement("span");
-          badge.className = "text-[10px] font-semibold px-2 py-0.5 rounded-full " +
-            (c.activo === "SI" ? "bg-emerald-500/15 text-emerald-300" : "bg-slate-800 text-slate-400");
+          badge.className = "text-[10px] font-semibold px-2 py-0.5 rounded-full shrink-0 " +
+            (c.activo === "SI" ? "chip" : "border");
+          if (c.activo !== "SI") badge.style.borderColor = "var(--card-border)";
           badge.textContent = c.activo === "SI" ? "ACTIVO" : "PAUSADO";
 
           top.appendChild(title);
           top.appendChild(badge);
 
           const stats = document.createElement("p");
-          stats.className = "text-xs text-slate-400";
+          stats.className = "text-xs muted";
           stats.textContent = `Disponibles: ${c.disponibles} · Canjeados: ${c.usados} · ID: ${c.cursoId}`;
 
           left.appendChild(top);
@@ -552,7 +1243,7 @@
 
           const btnEdit = document.createElement("button");
           btnEdit.type = "button";
-          btnEdit.className = "text-xs font-semibold px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 cursor-pointer shrink-0";
+          btnEdit.className = "btn-ghost text-xs px-3 py-2 cursor-pointer shrink-0";
           btnEdit.textContent = "Editar";
           btnEdit.addEventListener("click", () => abrirFormCurso(c));
 
@@ -560,7 +1251,6 @@
           card.appendChild(btnEdit);
           list.appendChild(card);
 
-          // Selectores
           if (c.activo === "SI") {
             const optQr = document.createElement("option");
             optQr.value = c.cursoId;
@@ -601,55 +1291,55 @@
         });
 
         if (!filtrados.length) {
-          list.innerHTML = '<div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 text-center text-xs text-slate-400">No hay alumnos canjeados para mostrar.</div>';
+          const empty = document.createElement("div");
+          empty.className = "py-6 text-center text-xs muted";
+          empty.textContent = "No hay alumnos canjeados para mostrar.";
+          list.appendChild(empty);
           return;
         }
 
-        filtrados.forEach((a) => {
-          const item = document.createElement("div");
-          item.className = "bg-slate-900 border border-slate-800 rounded-xl p-3.5 space-y-1";
-          item.innerHTML = `
-            <div class="flex items-center justify-between gap-2">
-              <strong class="text-sm text-white truncate"></strong>
-              <span class="text-[11px] font-mono text-blue-300 shrink-0"></span>
-            </div>
-            <p class="text-xs text-slate-300 truncate"></p>
-            <div class="flex items-center justify-between text-[11px] text-slate-500 pt-1">
-              <span></span>
-              <span></span>
-            </div>
-          `;
-          item.querySelector("strong").textContent = a.nombre;
-          item.querySelector("span").textContent = a.codigo;
-          item.querySelector("p").textContent = a.email;
-          const meta = item.querySelectorAll("div.flex.items-center.justify-between.text-\\[11px\\] span");
-          meta[0].textContent = a.cursoNombre;
-          meta[1].textContent = a.fecha;
-          list.appendChild(item);
-        });
+        filtrados.forEach((a) => list.appendChild(crearFilaMovimiento(a, true)));
       }
 
       function renderAll() {
         renderPortalForm();
         renderCursos();
         renderAlumnos();
+        renderInicio();
       }
 
       function switchTab(tabName) {
+        const savedTheme = VALID_THEMES.has(state.portal && state.portal.tema) ? state.portal.tema : "dark-pro";
+        if (activeTab === "portal" && tabName !== "portal" && selectedTheme !== savedTheme) {
+          selectedTheme = savedTheme;
+          aplicarTemaPanel(savedTheme);
+          renderThemesGrid();
+        }
+        activeTab = tabName;
+
         document.querySelectorAll(".tab-btn").forEach((b) => {
-          const active = b.getAttribute("data-tab") === tabName;
-          b.className = "tab-btn rounded-xl py-2 text-xs font-semibold transition cursor-pointer " +
-            (active ? "bg-blue-600 text-white" : "bg-slate-800/70 text-slate-400 hover:text-white");
+          b.classList.toggle("is-active", b.getAttribute("data-tab") === tabName);
         });
         document.querySelectorAll(".tab-panel").forEach((p) => {
-          p.classList.toggle("hidden", p.id !== "tab-" + tabName);
+          p.hidden = p.id !== "tab-" + tabName;
         });
+        window.scrollTo({ top: 0 });
       }
 
       document.querySelectorAll(".tab-btn").forEach((b) => {
         b.addEventListener("click", () => switchTab(b.getAttribute("data-tab")));
       });
-      switchTab("portal");
+
+      document.querySelectorAll("[data-goto]").forEach((el) => {
+        el.addEventListener("click", () => switchTab(el.dataset.goto));
+      });
+
+      function irANuevoCurso() {
+        switchTab("cursos");
+        abrirFormCurso(null);
+      }
+      document.getElementById("btnQuickNewCourse").addEventListener("click", irANuevoCurso);
+      document.getElementById("btnHomeFirstCourse").addEventListener("click", irANuevoCurso);
 
       // Autocompletar URL del portal para los QRs
       const defaultPortalUrl = window.location.href.split("?")[0].replace(/\/admin\.html$/i, "");
@@ -661,14 +1351,17 @@
         currentPin = pin;
         sessionStorage.setItem(SESSION_PIN_KEY, pin);
         state = data;
-        loginView.classList.add("hidden");
-        appView.classList.remove("hidden");
+        guardarCachePortal(state.portal);
+        aplicarTemaPanel(state.portal && state.portal.tema);
+        loginView.hidden = true;
+        appView.hidden = false;
         renderAll();
+        switchTab("inicio");
       }
 
       document.getElementById("loginForm").addEventListener("submit", async (e) => {
         e.preventDefault();
-        loginError.classList.add("hidden");
+        loginError.hidden = true;
         const pin = document.getElementById("inputPin").value.trim();
         const btn = document.getElementById("btnLogin");
         btn.disabled = true;
@@ -677,7 +1370,7 @@
           await iniciarSesion(pin);
         } catch (err) {
           loginError.textContent = err.message;
-          loginError.classList.remove("hidden");
+          loginError.hidden = false;
         } finally {
           btn.disabled = false;
           btn.textContent = "Ingresar al Panel";
@@ -694,9 +1387,10 @@
       document.getElementById("btnLogout").addEventListener("click", () => {
         sessionStorage.removeItem(SESSION_PIN_KEY);
         currentPin = "";
-        appView.classList.add("hidden");
-        loginView.classList.remove("hidden");
+        appView.hidden = true;
+        loginView.hidden = false;
         document.getElementById("inputPin").value = "";
+        aplicarBrandingLogin(state.portal);
       });
 
       // Compresión y subida de imágenes (Avatar / Fondo)
@@ -752,6 +1446,7 @@
           } else {
             state.portal.avatarUrl = res.url;
           }
+          guardarCachePortal(state.portal);
           renderPortalForm();
           showToast("Imagen actualizada en tu portal.", false);
         } catch (err) {
@@ -772,6 +1467,7 @@
         try {
           const res = await callApi({ action: "savePortalConfig", pin: currentPin, portal: { avatarUrl: "" } });
           state.portal = res.portal;
+          guardarCachePortal(state.portal);
           renderPortalForm();
           showToast("Foto de perfil quitada.", false);
         } catch (err) {
@@ -783,6 +1479,7 @@
         try {
           const res = await callApi({ action: "savePortalConfig", pin: currentPin, portal: { fondoImagenUrl: "" } });
           state.portal = res.portal;
+          guardarCachePortal(state.portal);
           renderPortalForm();
           showToast("Fondo personalizado quitado.", false);
         } catch (err) {
@@ -804,6 +1501,8 @@
           });
           const res = await callApi({ action: "savePortalConfig", pin: currentPin, portal });
           state.portal = res.portal;
+          guardarCachePortal(state.portal);
+          aplicarTemaPanel(state.portal.tema);
           renderPortalForm();
           showToast("Cambios del portal guardados.", false);
         } catch (err) {
@@ -817,7 +1516,7 @@
       // Cursos: abrir / guardar
       const courseForm = document.getElementById("courseForm");
       function abrirFormCurso(curso) {
-        courseForm.classList.remove("hidden");
+        courseForm.hidden = false;
         document.getElementById("courseFormTitle").textContent = curso ? "Editar curso" : "Nuevo curso";
         document.getElementById("c_id").value = curso ? curso.cursoId : "";
         document.getElementById("c_nombre").value = curso ? curso.nombreCurso : "";
@@ -826,7 +1525,9 @@
       }
 
       document.getElementById("btnNewCourse").addEventListener("click", () => abrirFormCurso(null));
-      document.getElementById("btnCancelCourse").addEventListener("click", () => courseForm.classList.add("hidden"));
+      document.getElementById("btnCancelCourse").addEventListener("click", () => {
+        courseForm.hidden = true;
+      });
 
       courseForm.addEventListener("submit", async (e) => {
         e.preventDefault();
@@ -842,8 +1543,9 @@
             activo: document.getElementById("c_activo").value
           });
           state.cursos = res.cursos;
-          courseForm.classList.add("hidden");
+          courseForm.hidden = true;
           renderCursos();
+          renderInicio();
           showToast("Curso guardado correctamente.", false);
         } catch (err) {
           showToast(err.message, true);
@@ -955,11 +1657,11 @@
           ultimoLotePdf = { data: res, titulo };
           descargarPdf(res, titulo);
           document.getElementById("qrResultMsg").textContent = `✓ Se generaron ${res.cantidad} QRs para "${res.cursoNombre}".`;
-          document.getElementById("qrResultBox").classList.remove("hidden");
-          // Refrescar métricas
+          document.getElementById("qrResultBox").hidden = false;
           state = await callApi({ action: "adminLogin", pin: currentPin });
           renderCursos();
           renderAlumnos();
+          renderInicio();
         } catch (err) {
           showToast(err.message, true);
         } finally {
@@ -978,8 +1680,12 @@
 
       // Modal Cambiar PIN
       const pinModal = document.getElementById("pinModal");
-      document.getElementById("btnOpenPinModal").addEventListener("click", () => pinModal.classList.remove("hidden"));
-      document.getElementById("btnCancelPin").addEventListener("click", () => pinModal.classList.add("hidden"));
+      document.getElementById("btnOpenPinModal").addEventListener("click", () => {
+        pinModal.hidden = false;
+      });
+      document.getElementById("btnCancelPin").addEventListener("click", () => {
+        pinModal.hidden = true;
+      });
       document.getElementById("pinForm").addEventListener("submit", async (e) => {
         e.preventDefault();
         const nuevoPin = document.getElementById("nuevoPinInput").value.trim();
@@ -988,7 +1694,7 @@
           currentPin = nuevoPin;
           sessionStorage.setItem(SESSION_PIN_KEY, nuevoPin);
           document.getElementById("nuevoPinInput").value = "";
-          pinModal.classList.add("hidden");
+          pinModal.hidden = true;
           showToast("PIN actualizado correctamente.", false);
         } catch (err) {
           showToast(err.message, true);
