@@ -401,6 +401,37 @@
       padding-top: 0.15rem;
     }
 
+    .crop-frame {
+      position: relative;
+      width: 100%;
+      max-width: 320px;
+      border-radius: 0.75rem;
+      overflow: hidden;
+      background: #000;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    .crop-frame canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: grab;
+    }
+    .crop-frame canvas:active {
+      cursor: grabbing;
+    }
+    .crop-overlay {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      border: 2px solid rgba(255, 255, 255, 0.55);
+      border-radius: 0.75rem;
+    }
+    .crop-frame.is-avatar .crop-overlay {
+      background: radial-gradient(circle closest-side, transparent 99%, rgba(0, 0, 0, 0.6) 100%);
+    }
+
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after {
         transition-duration: 0.01ms !important;
@@ -891,6 +922,33 @@
         </button>
       </div>
     </nav>
+  </div>
+
+  <!-- MODAL DE ENCUADRE DE IMAGEN -->
+  <div id="cropModal" class="fixed inset-0 z-[60] bg-black/70 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4" hidden>
+    <div class="surface w-full sm:max-w-md rounded-b-none sm:rounded-2xl p-4 sm:p-5 space-y-4">
+      <div>
+        <h3 id="cropTitle" class="heading text-sm font-bold">Encuadrar foto</h3>
+        <p id="cropHint" class="text-xs muted">Arrastrá la foto para centrarla y usá el zoom para ajustarla.</p>
+      </div>
+
+      <div id="cropFrame" class="crop-frame mx-auto">
+        <canvas id="cropCanvas"></canvas>
+        <div id="cropOverlay" class="crop-overlay"></div>
+      </div>
+
+      <div class="flex items-center gap-3">
+        <svg class="w-4 h-4 muted shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20 12H4"/></svg>
+        <input id="cropZoom" type="range" min="1" max="3" step="0.01" value="1" class="w-full" style="accent-color: var(--accent);" />
+        <svg class="w-4 h-4 muted shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+      </div>
+
+      <div class="flex gap-2">
+        <button id="btnCropCenter" type="button" class="btn-ghost py-2.5 px-3 text-xs cursor-pointer">Centrar</button>
+        <button id="btnCropCancel" type="button" class="btn-ghost flex-1 py-2.5 text-xs cursor-pointer">Cancelar</button>
+        <button id="btnCropOk" type="button" class="btn-primary flex-1 py-2.5 text-xs cursor-pointer">Recortar y subir</button>
+      </div>
+    </div>
   </div>
 
   <!-- TOAST GLOBAL -->
@@ -1427,13 +1485,143 @@
         });
       }
 
+      // Recortador: devuelve base64 JPEG recortado o null si se cancela
+      function abrirRecortador(file, tipo) {
+        return new Promise((resolve, reject) => {
+          const esAvatar = tipo !== "fondo";
+          const outW = esAvatar ? 512 : 1280;
+          const outH = esAvatar ? 512 : 720;
+          const quality = esAvatar ? 0.82 : 0.78;
+          const pw = esAvatar ? 320 : 480;
+          const ph = esAvatar ? 320 : 270;
+
+          const modal = document.getElementById("cropModal");
+          const frame = document.getElementById("cropFrame");
+          const canvas = document.getElementById("cropCanvas");
+          const zoomEl = document.getElementById("cropZoom");
+          const ctx = canvas.getContext("2d");
+          canvas.width = pw;
+          canvas.height = ph;
+          frame.style.aspectRatio = pw + " / " + ph;
+          frame.classList.toggle("is-avatar", esAvatar);
+          document.getElementById("cropTitle").textContent = esAvatar ? "Encuadrar foto de perfil" : "Encuadrar foto de fondo";
+          document.getElementById("cropHint").textContent = esAvatar
+            ? "Arrastrá la foto para centrarla. Lo que queda dentro del círculo es lo que se verá."
+            : "Arrastrá la foto para centrar la zona importante y usá el zoom para ajustarla.";
+
+          const url = URL.createObjectURL(file);
+          const img = new Image();
+          let zoom = 1, ox = 0, oy = 0;
+          let drag = null;
+
+          function dims() {
+            const base = Math.max(pw / img.width, ph / img.height);
+            return { dw: img.width * base * zoom, dh: img.height * base * zoom };
+          }
+          function clamp() {
+            const { dw, dh } = dims();
+            const mx = Math.max(0, (dw - pw) / 2);
+            const my = Math.max(0, (dh - ph) / 2);
+            ox = Math.min(mx, Math.max(-mx, ox));
+            oy = Math.min(my, Math.max(-my, oy));
+          }
+          function dibujar() {
+            clamp();
+            const { dw, dh } = dims();
+            ctx.fillStyle = "#000";
+            ctx.fillRect(0, 0, pw, ph);
+            ctx.drawImage(img, pw / 2 - dw / 2 + ox, ph / 2 - dh / 2 + oy, dw, dh);
+          }
+
+          function cerrar(result, error) {
+            canvas.removeEventListener("pointerdown", onDown);
+            canvas.removeEventListener("pointermove", onMove);
+            canvas.removeEventListener("pointerup", onUp);
+            canvas.removeEventListener("pointercancel", onUp);
+            canvas.removeEventListener("wheel", onWheel);
+            zoomEl.removeEventListener("input", onZoom);
+            btnOk.removeEventListener("click", onOk);
+            btnCancel.removeEventListener("click", onCancel);
+            btnCenter.removeEventListener("click", onCenter);
+            modal.hidden = true;
+            URL.revokeObjectURL(url);
+            if (error) reject(error); else resolve(result);
+          }
+
+          function onDown(e) {
+            drag = { x: e.clientX, y: e.clientY, ox, oy };
+            canvas.setPointerCapture(e.pointerId);
+          }
+          function onMove(e) {
+            if (!drag) return;
+            const k = pw / canvas.clientWidth;
+            ox = drag.ox + (e.clientX - drag.x) * k;
+            oy = drag.oy + (e.clientY - drag.y) * k;
+            dibujar();
+          }
+          function onUp() { drag = null; }
+          function onWheel(e) {
+            e.preventDefault();
+            zoom = Math.min(3, Math.max(1, zoom + (e.deltaY < 0 ? 0.1 : -0.1)));
+            zoomEl.value = zoom;
+            dibujar();
+          }
+          function onZoom() {
+            zoom = parseFloat(zoomEl.value) || 1;
+            dibujar();
+          }
+          function onCenter() {
+            zoom = 1; ox = 0; oy = 0;
+            zoomEl.value = 1;
+            dibujar();
+          }
+          function onCancel() { cerrar(null); }
+          function onOk() {
+            clamp();
+            const { dw, dh } = dims();
+            const f = outW / pw;
+            const out = document.createElement("canvas");
+            out.width = outW;
+            out.height = outH;
+            const octx = out.getContext("2d");
+            octx.fillStyle = "#fff";
+            octx.fillRect(0, 0, outW, outH);
+            octx.drawImage(img, (pw / 2 - dw / 2 + ox) * f, (ph / 2 - dh / 2 + oy) * f, dw * f, dh * f);
+            cerrar(out.toDataURL("image/jpeg", quality).split(",")[1]);
+          }
+
+          const btnOk = document.getElementById("btnCropOk");
+          const btnCancel = document.getElementById("btnCropCancel");
+          const btnCenter = document.getElementById("btnCropCenter");
+
+          img.onerror = () => {
+            URL.revokeObjectURL(url);
+            reject(new Error("Formato de imagen no válido."));
+          };
+          img.onload = () => {
+            zoomEl.value = 1;
+            canvas.addEventListener("pointerdown", onDown);
+            canvas.addEventListener("pointermove", onMove);
+            canvas.addEventListener("pointerup", onUp);
+            canvas.addEventListener("pointercancel", onUp);
+            canvas.addEventListener("wheel", onWheel, { passive: false });
+            zoomEl.addEventListener("input", onZoom);
+            btnOk.addEventListener("click", onOk);
+            btnCancel.addEventListener("click", onCancel);
+            btnCenter.addEventListener("click", onCenter);
+            modal.hidden = false;
+            dibujar();
+          };
+          img.src = url;
+        });
+      }
+
       async function manejarSubidaImagen(file, tipo) {
         if (!file) return;
-        showToast("Subiendo imagen...", false);
         try {
-          const maxSize = tipo === "fondo" ? 1280 : 512;
-          const quality = tipo === "fondo" ? 0.78 : 0.82;
-          const base64 = await comprimirImagen(file, maxSize, quality);
+          const base64 = await abrirRecortador(file, tipo);
+          if (!base64) return;
+          showToast("Subiendo imagen...", false);
           const res = await callApi({
             action: "uploadPortalImage",
             pin: currentPin,
